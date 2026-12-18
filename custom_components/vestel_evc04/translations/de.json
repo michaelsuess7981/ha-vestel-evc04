@@ -34,19 +34,56 @@
         "name": "Maximale Ladeleistung"
       },
       "number_of_phases": {
-        "name": "Anzahl der Phasen"
+        "name": "Anzahl der Phasen",
+        "state": {
+          "1_phase": "1-phasig",
+          "3_phase": "3-phasig",
+          "unknown": "Unbekannt"
+        }
       },
       "charge_point_state": {
-        "name": "Ladepunktstatus"
+        "name": "Ladepunktstatus",
+        "state": {
+          "available": "Verfügbar",
+          "preparing": "Wird vorbereitet",
+          "charging": "Lädt",
+          "suspended_evse": "Pausiert (Wallbox)",
+          "suspended_ev": "Pausiert (Fahrzeug)",
+          "finishing": "Wird beendet",
+          "reserved": "Reserviert",
+          "unavailable": "Nicht verfügbar",
+          "faulted": "Störung",
+          "unknown": "Unbekannt"
+        }
       },
       "charging_state": {
-        "name": "Ladestatus"
+        "name": "Ladestatus",
+        "state": {
+          "idle": "Bereit / Leerlauf",
+          "running": "Aktiv / Lädt",
+          "paused": "Pausiert",
+          "completed": "Abgeschlossen",
+          "error": "Fehler",
+          "unknown": "Unbekannt"
+        }
       },
       "equipment_state": {
-        "name": "Gerätestatus"
+        "name": "Gerätestatus",
+        "state": {
+          "operational": "Betriebsbereit",
+          "inoperative": "Außer Betrieb",
+          "faulted": "Störung",
+          "unknown": "Unbekannt"
+        }
       },
       "cable_state": {
-        "name": "Kabelstatus"
+        "name": "Kabelstatus",
+        "state": {
+          "disconnected": "Getrennt",
+          "cable_connected": "Kabel verbunden",
+          "cable_locked": "Kabel verriegelt",
+          "unknown": "Unbekannt"
+        }
       },
       "evse_fault_code": {
         "name": "EVSE-Fehlercode"

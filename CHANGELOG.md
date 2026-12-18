@@ -3,19 +3,26 @@
 Alle wesentlichen Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) und folgt [Semantic Versioning](https://semver.org/).
 
+## [1.0.4] - 2026-12-18
+
+### Hinzugefügt
+- Übersetzung der Statuswerte (`Running`, `Available`, `Cable Connected`, Phasenanzahl, Geräte- und Ladepunktstatus) über `SensorDeviceClass.ENUM`, `options` und `entity.sensor.<key>.state` in `translations/de.json` und `translations/en.json`.
+
+### Geändert
+- `manifest.json` auf Version `1.0.4` aktualisiert.
+- `CHANGELOG.md` und `README.md` auf den aktuellen Stand gebracht.
+
 ## [1.0.3] - 2026-12-18
 
 ### Geändert
 - `manifest.json` auf Version `1.0.3` aktualisiert.
 - `README.md` und `CHANGELOG.md` auf den aktuellen Stand gebracht.
-- Neues Download-Paket `ha-vestel-evc04-1.0.3.zip` bereitgestellt.
 
 ## [1.0.2] - 2026-12-18
 
 ### Geändert
 - `manifest.json` auf Version `1.0.2` aktualisiert.
 - `README.md` und `CHANGELOG.md` auf dem aktuellen Stand gehalten.
-- Download-Paket mit allen aktuellen Projekt- und Metadaten-Dateien aktualisiert.
 
 ## [1.0.1] - 2026-12-18
 
@@ -30,10 +37,3 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 ### Hinzugefügt
 - Erstes Release der Home Assistant Integration für Vestel EVC04 Wallboxen.
-- UI-basierter Config Flow für Host, Port, Unit-ID, Abfrageintervall und Keep-Alive.
-- `DataUpdateCoordinator` mit persistenter Modbus-TCP-Verbindung und automatischem Watchdog (`6000`).
-- Sensoren für Identifikation, Status, Ströme, Spannungen, Leistungen, Zählerstand (`0.1 kWh` Skalierung), Stromgrenzen und Session-Daten.
-- Formatierung der Session-Start- und Endzeiten (`hhmmss`) als lesbares `HH:MM:SS`.
-- Schreibbare `number`-Entitäten für Ladestrom (`5004`), Failsafe-Strom (`2000`) und Failsafe-Timeout (`2002`).
-- Deutsche und englische Übersetzungen.
-- GitHub-Actions-Workflow für `hassfest` und `hacs/action` Validierung.

@@ -36,6 +36,17 @@ from .const import (
 from .coordinator import VestelEVC04Coordinator
 
 
+def _slugify_state(value: Any, mapping: dict[Any, str]) -> str:
+    raw = mapping.get(value, "unknown")
+    return (
+        str(raw)
+        .lower()
+        .replace("-", "_")
+        .replace(" ", "_")
+        .replace("/", "_")
+    )
+
+
 @dataclass(frozen=True, kw_only=True)
 class VestelSensorDescription(SensorEntityDescription):
     """Describe a Vestel EVC04 sensor."""
@@ -67,28 +78,66 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     VestelSensorDescription(
         key="number_of_phases",
         translation_key="number_of_phases",
+        device_class=SensorDeviceClass.ENUM,
+        options=["1_phase", "3_phase", "unknown"],
         entity_category=EntityCategory.DIAGNOSTIC,
-        value_fn=lambda d: NUMBER_OF_PHASES.get(d.get("number_of_phases"), "Unknown"),
+        value_fn=lambda d: _slugify_state(d.get("number_of_phases"), NUMBER_OF_PHASES),
     ),
     VestelSensorDescription(
         key="charge_point_state",
         translation_key="charge_point_state",
-        value_fn=lambda d: CHARGE_POINT_STATE.get(d.get("charge_point_state"), "Unknown"),
+        device_class=SensorDeviceClass.ENUM,
+        options=[
+            "available",
+            "preparing",
+            "charging",
+            "suspended_evse",
+            "suspended_ev",
+            "finishing",
+            "reserved",
+            "unavailable",
+            "faulted",
+            "unknown",
+        ],
+        value_fn=lambda d: _slugify_state(d.get("charge_point_state"), CHARGE_POINT_STATE),
     ),
     VestelSensorDescription(
         key="charging_state",
         translation_key="charging_state",
-        value_fn=lambda d: CHARGING_STATE.get(d.get("charging_state"), "Unknown"),
+        device_class=SensorDeviceClass.ENUM,
+        options=[
+            "idle",
+            "running",
+            "paused",
+            "completed",
+            "error",
+            "unknown",
+        ],
+        value_fn=lambda d: _slugify_state(d.get("charging_state"), CHARGING_STATE),
     ),
     VestelSensorDescription(
         key="equipment_state",
         translation_key="equipment_state",
-        value_fn=lambda d: EQUIPMENT_STATE.get(d.get("equipment_state"), "Unknown"),
+        device_class=SensorDeviceClass.ENUM,
+        options=[
+            "operational",
+            "inoperative",
+            "faulted",
+            "unknown",
+        ],
+        value_fn=lambda d: _slugify_state(d.get("equipment_state"), EQUIPMENT_STATE),
     ),
     VestelSensorDescription(
         key="cable_state",
         translation_key="cable_state",
-        value_fn=lambda d: CABLE_STATE.get(d.get("cable_state"), "Unknown"),
+        device_class=SensorDeviceClass.ENUM,
+        options=[
+            "disconnected",
+            "cable_connected",
+            "cable_locked",
+            "unknown",
+        ],
+        value_fn=lambda d: _slugify_state(d.get("cable_state"), CABLE_STATE),
     ),
     VestelSensorDescription(
         key="evse_fault_code",

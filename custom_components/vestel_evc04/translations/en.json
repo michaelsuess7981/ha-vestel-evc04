@@ -34,19 +34,56 @@
         "name": "Max charge point power"
       },
       "number_of_phases": {
-        "name": "Number of phases"
+        "name": "Number of phases",
+        "state": {
+          "1_phase": "1-phase",
+          "3_phase": "3-phase",
+          "unknown": "Unknown"
+        }
       },
       "charge_point_state": {
-        "name": "Charge point state"
+        "name": "Charge point state",
+        "state": {
+          "available": "Available",
+          "preparing": "Preparing",
+          "charging": "Charging",
+          "suspended_evse": "Suspended (EVSE)",
+          "suspended_ev": "Suspended (EV)",
+          "finishing": "Finishing",
+          "reserved": "Reserved",
+          "unavailable": "Unavailable",
+          "faulted": "Faulted",
+          "unknown": "Unknown"
+        }
       },
       "charging_state": {
-        "name": "Charging state"
+        "name": "Charging state",
+        "state": {
+          "idle": "Idle",
+          "running": "Running",
+          "paused": "Paused",
+          "completed": "Completed",
+          "error": "Error",
+          "unknown": "Unknown"
+        }
       },
       "equipment_state": {
-        "name": "Equipment state"
+        "name": "Equipment state",
+        "state": {
+          "operational": "Operational",
+          "inoperative": "Inoperative",
+          "faulted": "Faulted",
+          "unknown": "Unknown"
+        }
       },
       "cable_state": {
-        "name": "Cable state"
+        "name": "Cable state",
+        "state": {
+          "disconnected": "Disconnected",
+          "cable_connected": "Cable Connected",
+          "cable_locked": "Cable Locked",
+          "unknown": "Unknown"
+        }
       },
       "evse_fault_code": {
         "name": "EVSE fault code"
