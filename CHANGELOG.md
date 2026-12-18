@@ -3,6 +3,15 @@
 Alle wesentlichen Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) und folgt [Semantic Versioning](https://semver.org/).
 
+## [1.0.9] - 2026-12-18
+
+### Behoben
+- `const.py`: Fehlende Konstanten (`CONF_SCAN_INTERVAL`, `CONF_KEEP_ALIVE`, `CONF_UNIT_ID`, `DEFAULT_*`, `DOMAIN`) sowie Status-Mappings (`NUMBER_OF_PHASES`, `CHARGE_POINT_STATE`, `CHARGING_STATE`, `EQUIPMENT_STATE`, `CABLE_STATE`) ergänzt, um den `ImportError` beim Setup zu beheben.
+- `manifest.json`: `"after_dependencies": ["lovelace"]` ergänzt, um den `hassfest`-Fehler `[DEPENDENCIES]` zu beheben.
+
+### Geändert
+- `manifest.json`, `README.md` und `CHANGELOG.md` auf Version `1.0.9` aktualisiert.
+
 ## [1.0.8] - 2026-12-18
 
 ### Hinzugefügt

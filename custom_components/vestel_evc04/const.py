@@ -1,49 +1,50 @@
-"""Constants for the Vestel EVC04 integration."""
+"""Constants for the Vestel EVC04 Wallbox integration."""
+from __future__ import annotations
 
 DOMAIN = "vestel_evc04"
 
 DEFAULT_PORT = 502
 DEFAULT_UNIT_ID = 255
 DEFAULT_SCAN_INTERVAL = 5
-DEFAULT_KEEP_ALIVE_INTERVAL = 5  # Watchdog (< failsafe_timeout / 2, min 3s)
+DEFAULT_KEEP_ALIVE = True
 
 CONF_UNIT_ID = "unit_id"
+CONF_SCAN_INTERVAL = "scan_interval"
 CONF_KEEP_ALIVE = "keep_alive"
 
-# Enums laut Doku
-NUMBER_OF_PHASES = {
-    0: "1-phase",
-    1: "3-phase",
+NUMBER_OF_PHASES: dict[int | None, str] = {
+    1: "1_phase",
+    3: "3_phase",
 }
 
-CHARGE_POINT_STATE = {
-    0: "Available",
-    1: "Preparing",
-    2: "Charging",
-    3: "SuspendedEVSE",
-    4: "SuspendedEV",
-    5: "Finishing",
-    6: "Reserved",
-    7: "Unavailable",
-    8: "Faulted",
+CHARGE_POINT_STATE: dict[int | None, str] = {
+    0: "available",
+    1: "preparing",
+    2: "charging",
+    3: "suspended_evse",
+    4: "suspended_ev",
+    5: "finishing",
+    6: "reserved",
+    7: "unavailable",
+    8: "faulted",
 }
 
-CHARGING_STATE = {
-    0: "Not charging",
-    1: "Charging",
+CHARGING_STATE: dict[int | None, str] = {
+    0: "idle",
+    1: "running",
+    2: "paused",
+    3: "completed",
+    4: "error",
 }
 
-EQUIPMENT_STATE = {
-    0: "Initializing",
-    1: "Running",
-    2: "Fault",
-    3: "Disabled",
-    4: "Updating",
+EQUIPMENT_STATE: dict[int | None, str] = {
+    0: "operational",
+    1: "inoperative",
+    2: "faulted",
 }
 
-CABLE_STATE = {
-    0: "Cable not connected",
-    1: "Cable connected, vehicle not connected",
-    2: "Cable and vehicle connected",
-    3: "Cable and vehicle connected, locked",
+CABLE_STATE: dict[int | None, str] = {
+    0: "disconnected",
+    1: "cable_connected",
+    2: "cable_locked",
 }
