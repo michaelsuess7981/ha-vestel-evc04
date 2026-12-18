@@ -4,6 +4,7 @@
   "codeowners": ["@michaelsuess7981"],
   "config_flow": true,
   "documentation": "https://github.com/michaelsuess7981/ha-vestel-evc04",
+  "issue_tracker": "https://github.com/michaelsuess7981/ha-vestel-evc04/issues",
   "iot_class": "local_polling",
   "requirements": ["pymodbus>=3.6.0"],
   "version": "1.0.0"
