@@ -21,5 +21,104 @@
     "abort": {
       "already_configured": "This wallbox is already configured."
     }
+  },
+  "entity": {
+    "sensor": {
+      "serial_number": {
+        "name": "Serial number"
+      },
+      "charge_point_id": {
+        "name": "Charge point ID"
+      },
+      "charge_point_power": {
+        "name": "Max charge point power"
+      },
+      "number_of_phases": {
+        "name": "Number of phases"
+      },
+      "charge_point_state": {
+        "name": "Charge point state"
+      },
+      "charging_state": {
+        "name": "Charging state"
+      },
+      "equipment_state": {
+        "name": "Equipment state"
+      },
+      "cable_state": {
+        "name": "Cable state"
+      },
+      "evse_fault_code": {
+        "name": "EVSE fault code"
+      },
+      "current_l1": {
+        "name": "Current L1"
+      },
+      "current_l2": {
+        "name": "Current L2"
+      },
+      "current_l3": {
+        "name": "Current L3"
+      },
+      "voltage_l1": {
+        "name": "Voltage L1"
+      },
+      "voltage_l2": {
+        "name": "Voltage L2"
+      },
+      "voltage_l3": {
+        "name": "Voltage L3"
+      },
+      "power_total": {
+        "name": "Active power total"
+      },
+      "power_l1": {
+        "name": "Active power L1"
+      },
+      "power_l2": {
+        "name": "Active power L2"
+      },
+      "power_l3": {
+        "name": "Active power L3"
+      },
+      "meter_reading": {
+        "name": "Meter reading"
+      },
+      "session_max_current": {
+        "name": "Session max current"
+      },
+      "evse_min_current": {
+        "name": "EVSE min current"
+      },
+      "evse_max_current": {
+        "name": "EVSE max current"
+      },
+      "cable_max_current": {
+        "name": "Cable max current"
+      },
+      "session_energy": {
+        "name": "Session energy"
+      },
+      "session_duration": {
+        "name": "Session duration"
+      },
+      "session_start_time": {
+        "name": "Session start time"
+      },
+      "session_end_time": {
+        "name": "Session end time"
+      }
+    },
+    "number": {
+      "charging_current": {
+        "name": "Charging current"
+      },
+      "failsafe_current": {
+        "name": "Failsafe current"
+      },
+      "failsafe_timeout": {
+        "name": "Failsafe timeout"
+      }
+    }
   }
 }

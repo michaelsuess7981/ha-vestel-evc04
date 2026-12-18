@@ -46,19 +46,19 @@ class VestelSensorDescription(SensorEntityDescription):
 SENSORS: tuple[VestelSensorDescription, ...] = (
     VestelSensorDescription(
         key="serial_number",
-        name="Serial number",
+        translation_key="serial_number",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d.get("serial_number"),
     ),
     VestelSensorDescription(
         key="charge_point_id",
-        name="Charge point ID",
+        translation_key="charge_point_id",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d.get("charge_point_id"),
     ),
     VestelSensorDescription(
         key="charge_point_power",
-        name="Max charge point power",
+        translation_key="charge_point_power",
         native_unit_of_measurement=UnitOfPower.WATT,
         device_class=SensorDeviceClass.POWER,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -66,39 +66,39 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="number_of_phases",
-        name="Number of phases",
+        translation_key="number_of_phases",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: NUMBER_OF_PHASES.get(d.get("number_of_phases"), "Unknown"),
     ),
     VestelSensorDescription(
         key="charge_point_state",
-        name="Charge point state",
+        translation_key="charge_point_state",
         value_fn=lambda d: CHARGE_POINT_STATE.get(d.get("charge_point_state"), "Unknown"),
     ),
     VestelSensorDescription(
         key="charging_state",
-        name="Charging state",
+        translation_key="charging_state",
         value_fn=lambda d: CHARGING_STATE.get(d.get("charging_state"), "Unknown"),
     ),
     VestelSensorDescription(
         key="equipment_state",
-        name="Equipment state",
+        translation_key="equipment_state",
         value_fn=lambda d: EQUIPMENT_STATE.get(d.get("equipment_state"), "Unknown"),
     ),
     VestelSensorDescription(
         key="cable_state",
-        name="Cable state",
+        translation_key="cable_state",
         value_fn=lambda d: CABLE_STATE.get(d.get("cable_state"), "Unknown"),
     ),
     VestelSensorDescription(
         key="evse_fault_code",
-        name="EVSE fault code",
+        translation_key="evse_fault_code",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d.get("evse_fault_code"),
     ),
     VestelSensorDescription(
         key="current_l1",
-        name="Current L1",
+        translation_key="current_l1",
         native_unit_of_measurement=UnitOfElectricCurrent.MILLIAMPERE,
         device_class=SensorDeviceClass.CURRENT,
         state_class=SensorStateClass.MEASUREMENT,
@@ -106,7 +106,7 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="current_l2",
-        name="Current L2",
+        translation_key="current_l2",
         native_unit_of_measurement=UnitOfElectricCurrent.MILLIAMPERE,
         device_class=SensorDeviceClass.CURRENT,
         state_class=SensorStateClass.MEASUREMENT,
@@ -114,7 +114,7 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="current_l3",
-        name="Current L3",
+        translation_key="current_l3",
         native_unit_of_measurement=UnitOfElectricCurrent.MILLIAMPERE,
         device_class=SensorDeviceClass.CURRENT,
         state_class=SensorStateClass.MEASUREMENT,
@@ -122,7 +122,7 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="voltage_l1",
-        name="Voltage L1",
+        translation_key="voltage_l1",
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -130,7 +130,7 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="voltage_l2",
-        name="Voltage L2",
+        translation_key="voltage_l2",
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -138,7 +138,7 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="voltage_l3",
-        name="Voltage L3",
+        translation_key="voltage_l3",
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         device_class=SensorDeviceClass.VOLTAGE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -146,7 +146,7 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="power_total",
-        name="Active power total",
+        translation_key="power_total",
         native_unit_of_measurement=UnitOfPower.WATT,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
@@ -154,7 +154,7 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="power_l1",
-        name="Active power L1",
+        translation_key="power_l1",
         native_unit_of_measurement=UnitOfPower.WATT,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
@@ -162,7 +162,7 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="power_l2",
-        name="Active power L2",
+        translation_key="power_l2",
         native_unit_of_measurement=UnitOfPower.WATT,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
@@ -170,7 +170,7 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="power_l3",
-        name="Active power L3",
+        translation_key="power_l3",
         native_unit_of_measurement=UnitOfPower.WATT,
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
@@ -178,7 +178,7 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="meter_reading",
-        name="Meter reading",
+        translation_key="meter_reading",
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -186,7 +186,7 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="session_max_current",
-        name="Session max current",
+        translation_key="session_max_current",
         native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
         device_class=SensorDeviceClass.CURRENT,
         state_class=SensorStateClass.MEASUREMENT,
@@ -194,7 +194,7 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="evse_min_current",
-        name="EVSE min current",
+        translation_key="evse_min_current",
         native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
         device_class=SensorDeviceClass.CURRENT,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -202,7 +202,7 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="evse_max_current",
-        name="EVSE max current",
+        translation_key="evse_max_current",
         native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
         device_class=SensorDeviceClass.CURRENT,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -210,7 +210,7 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="cable_max_current",
-        name="Cable max current",
+        translation_key="cable_max_current",
         native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
         device_class=SensorDeviceClass.CURRENT,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -218,7 +218,7 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="session_energy",
-        name="Session energy",
+        translation_key="session_energy",
         native_unit_of_measurement=UnitOfEnergy.WATT_HOUR,
         device_class=SensorDeviceClass.ENERGY,
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -226,20 +226,20 @@ SENSORS: tuple[VestelSensorDescription, ...] = (
     ),
     VestelSensorDescription(
         key="session_duration",
-        name="Session duration",
+        translation_key="session_duration",
         native_unit_of_measurement=UnitOfTime.SECONDS,
         device_class=SensorDeviceClass.DURATION,
         value_fn=lambda d: d.get("session_duration"),
     ),
     VestelSensorDescription(
         key="session_start_time",
-        name="Session start time",
+        translation_key="session_start_time",
         icon="mdi:clock-start",
         value_fn=lambda d: d.get("session_start_time"),
     ),
     VestelSensorDescription(
         key="session_end_time",
-        name="Session end time",
+        translation_key="session_end_time",
         icon="mdi:clock-end",
         value_fn=lambda d: d.get("session_end_time"),
     ),

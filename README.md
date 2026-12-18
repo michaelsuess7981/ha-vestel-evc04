@@ -1,149 +1,112 @@
-# Vestel EVC04 Wallbox – Home Assistant Integration
-
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://github.com/hacs/integration)
 [![GitHub Release](https://img.shields.io/github/v/release/michaelsuess7981/ha-vestel-evc04?style=for-the-badge&color=green)](https://github.com/michaelsuess7981/ha-vestel-evc04/releases)
 [![License](https://img.shields.io/github/license/michaelsuess7981/ha-vestel-evc04?style=for-the-badge)](LICENSE)
 [![Validate Integration](https://img.shields.io/github/actions/workflow/status/michaelsuess7981/ha-vestel-evc04/validate.yml?style=for-the-badge&label=Validation)](https://github.com/michaelsuess7981/ha-vestel-evc04/actions/workflows/validate.yml)
 
-Eine native Home Assistant Custom Integration zur vollständigen Anbindung der **Vestel EVC04** AC-Wallbox über **Modbus TCP**.
+# Vestel EVC04 Wallbox (Home Assistant Custom Integration)
 
-Die gleiche Firmware wird auch unter anderen Markennamen vertrieben (z. B. **Webasto Unite**, **Ampure Unite**, **E.ON Drive vBox**), sodass diese Integration in der Regel ebenfalls kompatibel ist.
+Aktuelle Version: **1.0.3**
 
----
+Lokale Modbus-TCP-Integration für die **Vestel EVC04** sowie baugleiche Wallboxen (z. B. Webasto, E.ON Drive, Ampure). Die Integration arbeitet vollständig lokal ohne Cloud, nutzt einen zentralen `DataUpdateCoordinator` auf Basis von `pymodbus`, bedient das zwingende Alive-/Watchdog-Register und stellt deutsche sowie englische Übersetzungen über `translation_key` bereit.
 
-## Features
+## Funktionen im Überblick
 
-- **Kein YAML nötig:** Vollständige Einrichtung und Konfiguration über die Home-Assistant-UI (Config Flow).
-- **Stabile Einzelverbindung:** Da die Wallbox nur *einen* aktiven Modbus-TCP-Master gleichzeitig erlaubt, bündelt der `DataUpdateCoordinator` alle Lese- und Schreibzugriffe über eine persistente Verbindung.
-- **Watchdog / Keep-Alive:** Optionales automatisches Beschreiben des Alive-Registers (`6000`), damit die Wallbox bei dynamischer Ladestromsteuerung nicht in den Failsafe-Modus zurückfällt.
-- **Energie-Dashboard-kompatibel:** Der Gesamtzähler (`kWh`, Skalierung `0.1`) und die Session-Energie (`Wh`) besitzen die korrekten `device_class`- und `state_class`-Attribute.
-- **Lesbare Status- & Zeitwerte:** Alle Enum-Statuscodes werden in Klartext übersetzt, Session-Start-/Endzeiten (`hhmmss`) als `HH:MM:SS` formatiert.
-- **Steuerbare Holding-Register:** Dynamische Vorgabe von Ladestrom (`5004`), Failsafe-Strom (`2000`) und Failsafe-Timeout (`2002`).
-
----
-
-## Voraussetzungen
-
-1. Modbus TCP muss im Webinterface / in der Konfiguration der Wallbox aktiviert sein.
-2. Standardport: `502`, Standard-Unit-ID: `255`.
-3. Es darf **keine zweite Modbus-Master-Instanz** (z. B. parallele YAML-Modbus-Sensoren oder evcc) gleichzeitig auf die Wallbox zugreifen, da die EVC04 nur eine TCP-Verbindung akzeptiert.
-
----
+* **UI-basierter Config Flow**: Einrichtung direkt über die Home-Assistant-Oberfläche (Host/IP, Port, Unit-ID, Abfrageintervall, Keep-Alive).
+* **Versionsübergreifende Modbus-Kompatibilität**: `_call_modbus`-Wrapper unterstützt `device_id`, `slave` und `unit` sowie konsistente `address=`/`count=`-Aufrufe.
+* **Watchdog / Alive-Register (`6000`)**: Schreibt bei aktiviertem Keep-Alive zyklisch `1` in Holding Register `6000` (FC06), damit die Wallbox bei aktiver Steuerung nicht auf den Failsafe-Strom zurückfällt.
+* **Echtzeit-Telemetrie & Diagnose**: Blockweises Auslesen von Status, Phasenströmen, Phasenspannungen, Leistungen, Zählerstand, Stromgrenzen und Session-Daten.
+* **Steuerbare `number`-Entitäten**: Direkte Anpassung von Ladestrom (`5004`), Failsafe-Strom (`2000`) und Failsafe-Timeout (`2002`).
+* **Mehrsprachigkeit**: Deutsche (`de.json`) und englische (`en.json`) Übersetzungen für Config Flow und Entitäten.
 
 ## Installation
 
 ### Über HACS (empfohlen)
-1. Öffne **HACS** in Home Assistant.
-2. Klicke oben rechts auf das Drei-Punkte-Menü und wähle **Benutzerdefinierte Repositories**.
-3. Füge die URL dieses Repositories hinzu und wähle als Kategorie **Integration**.
-4. Suche nach **Vestel EVC04 Wallbox** und klicke auf **Herunterladen**.
-5. Starte Home Assistant neu.
 
-### Manuell
-1. Kopiere den Ordner `custom_components/vestel_evc04` in dein Home-Assistant-Verzeichnis `<config>/custom_components/`.
+1. Öffne in Home Assistant **HACS** und füge `https://github.com/michaelsuess7981/ha-vestel-evc04` als benutzerdefiniertes Repository vom Typ **Integration** hinzu.
+2. Suche nach **Vestel EVC04 Wallbox** und lade die Version `1.0.3` herunter.
+3. Starte Home Assistant neu.
+4. Gehe zu **Einstellungen → Geräte & Dienste → Integration hinzufügen** und wähle **Vestel EVC04 Wallbox**.
+
+### Manuelle Installation
+
+1. Kopiere den Ordner `custom_components/vestel_evc04` nach `/config/custom_components/vestel_evc04`.
 2. Starte Home Assistant neu.
+3. Richte die Integration über **Einstellungen → Geräte & Dienste** ein.
 
----
+## Konfiguration
 
-## Einrichtung
+| Parameter | Beschreibung | Standard |
+| --- | --- | --- |
+| **Host** | IP-Adresse oder Hostname der Wallbox | – |
+| **Port** | Modbus-TCP-Port | `502` |
+| **Unit-ID** | Modbus-Slave-/Unit-ID laut Vestel-Spezifikation | `255` |
+| **Scan-Intervall** | Abfrageintervall in Sekunden (empfohlen für Watchdog) | `5` |
+| **Keep-Alive** | Zyklisches Schreiben von `1` in Register `6000` | Aktiviert |
 
-1. Gehe zu **Einstellungen → Geräte & Dienste → Integration hinzufügen**.
-2. Suche nach **Vestel EVC04 Wallbox**.
-3. Gib folgende Parameter ein:
-   - **IP-Adresse / Hostname:** Lokale IP deiner Wallbox.
-   - **Modbus TCP Port:** Standard `502`.
-   - **Unit-ID (Slave):** Standard `255`.
-   - **Abfrageintervall (Sekunden):** Empfohlen `5` (erlaubt: `2–60`).
-   - **Alive-Register (Watchdog) aktivieren:** Standardmäßig aktiv (empfohlen bei dynamischer Ladestromsteuerung).
+## Erklärung der Entitäten & Sensoren
 
----
+### Identifikation & Gerätedaten (Diagnose)
 
-## Verfügbare Entitäten
+* **Seriennummer** (`serial_number`): Ausgelesene Seriennummer der Wallbox (Input Register `100`).
+* **Ladepunkt-ID** (`charge_point_id`): Konfigurierte Ladepunktkennung (Input Register `130`).
+* **Maximale Ladeleistung** (`charge_point_power`): Nennleistung des Ladepunkts in `W` (Input Register `400`).
+* **Anzahl der Phasen** (`number_of_phases`): Hardware-Auslegung (z. B. 1-phasig oder 3-phasig).
+* **Firmware-Version**: Wird in den Geräteinformationen (`sw_version`) hinterlegt.
 
-### Sensoren (Input-Register, Function Code 04)
+### Status & Fehler
 
-#### Identifikation & Geräte-Informationen
-| Entität | Register | Einheit / Typ | Erläuterung |
-| :--- | :---: | :---: | :--- |
-| **Serial number** | `100` | Text (ASCII) | Seriennummer der Wallbox (16 Ziffern, kodiert als `yymmddhhmmss` mit Padding). |
-| **Charge point ID** | `130` | Text (ASCII) | Eindeutige Ladepunkt-ID (z. B. für OCPP/Backend-Identifikation). |
-| **Max charge point power** | `400` | `W` (UInt32) | Maximal mögliche Ladeleistung der Wallbox laut Hardware-Konfiguration. |
-| **Number of phases** | `404` | Text (Enum) | Anzahl der angeschlossenen/unterstützten Phasen (`0` = `1-phase`, `1` = `3-phase`). |
+* **Ladepunktstatus** (`charge_point_state`): Übergeordneter Zustand des Ladepunkts (Input `1000`).
+* **Ladestatus** (`charging_state`): Aktueller Ladevorgangszustand (Input `1001`).
+* **Gerätestatus** (`equipment_state`): Status der Ladehardware (Input `1002`).
+* **Kabelstatus** (`cable_state`): Erkennung ob Kabel gesteckt/verriegelt ist (Input `1004`).
+* **EVSE-Fehlercode** (`evse_fault_code`): 32-Bit-Fehlercode der Wallbox (Input `1006`–`1007`, Diagnose).
 
-*(Hinweis: **Brand** (`190`), **Model** (`210`) und **Firmware version** (`230`) werden automatisch als Geräteeigenschaften in der Home-Assistant-Geräteinfo hinterlegt.)*
+### Elektrische Messwerte
 
-#### Status & Diagnose
-| Entität | Register | Einheit / Typ | Erläuterung |
-| :--- | :---: | :---: | :--- |
-| **Charge point state** | `1000` | Text (Enum) | Aktueller OCPP-Ladepunktstatus: `Available`, `Preparing`, `Charging`, `SuspendedEVSE`, `SuspendedEV`, `Finishing`, `Reserved`, `Unavailable`, `Faulted`. |
-| **Charging state** | `1001` | Text (Enum) | Ladezustand nach IEC 61851-1: `Not charging` (Status Ax, Bx, Dx, C1) oder `Charging` (Status C2). |
-| **Equipment state** | `1002` | Text (Enum) | Allgemeiner Betriebszustand der Wallbox: `Initializing`, `Running`, `Fault`, `Disabled`, `Updating`. |
-| **Cable state** | `1004` | Text (Enum) | Kabel-/Verriegelungsstatus: `Cable not connected`, `Cable connected, vehicle not connected`, `Cable and vehicle connected`, `Cable and vehicle connected, locked`. |
-| **EVSE fault code** | `1006` | UInt32 | Fehlercode der Wallbox (`0` = kein Fehler; andere Werte kennzeichnen spezifische EVSE-Störungen). |
+* **Stromstärke L1 / L2 / L3** (`current_l1`–`current_l3`): Phasenströme in `mA` (Input `1008`, `1010`, `1012`).
+* **Spannung L1 / L2 / L3** (`voltage_l1`–`voltage_l3`): Phasenspannungen in `V` (Input `1014`, `1016`, `1018`).
+* **Wirkleistung gesamt** (`power_total`): Gesamte Ladeleistung in `W` (Input `1020`–`1021`).
+* **Wirkleistung L1 / L2 / L3** (`power_l1`–`power_l3`): Einzelne Phasenleistungen in `W` (Input `1024`–`1033`).
+* **Zählerstand** (`meter_reading`): Kumulierter Energiezähler in `kWh`, skaliert mit Faktor `0.1` (`TOTAL_INCREASING`, Input `1036`–`1037`).
 
-#### Aktuelle Messwerte (Strom, Spannung, Leistung & Zähler)
-| Entität | Register | Einheit / Typ | Erläuterung |
-| :--- | :---: | :---: | :--- |
-| **Current L1** | `1008` | `mA` (UInt16) | Aktueller Ladestrom auf Phase L1. |
-| **Current L2** | `1010` | `mA` (UInt16) | Aktueller Ladestrom auf Phase L2. |
-| **Current L3** | `1012` | `mA` (UInt16) | Aktueller Ladestrom auf Phase L3. |
-| **Voltage L1** | `1014` | `V` (UInt16) | Aktuelle Netzspannung auf Phase L1. |
-| **Voltage L2** | `1016` | `V` (UInt16) | Aktuelle Netzspannung auf Phase L2. |
-| **Voltage L3** | `1018` | `V` (UInt16) | Aktuelle Netzspannung auf Phase L3. |
-| **Active power total** | `1020` | `W` (UInt32) | Aktuelle Gesamtwirkleistung über alle Phasen. |
-| **Active power L1** | `1024` | `W` (UInt32) | Aktuelle Wirkleistung auf Phase L1. |
-| **Active power L2** | `1028` | `W` (UInt32) | Aktuelle Wirkleistung auf Phase L2. |
-| **Active power L3** | `1032` | `W` (UInt32) | Aktuelle Wirkleistung auf Phase L3. |
-| **Meter reading** | `1036` | `kWh` (UInt32, × `0.1`) | Lebenslanger Gesamt-Energiezähler der Wallbox (`state_class: total_increasing`, direkt für das Home-Assistant-Energie-Dashboard nutzbar). |
+### Stromgrenzen & Ladevorgang (Session)
 
-#### Stromgrenzen (Limits)
-| Entität | Register | Einheit / Typ | Erläuterung |
-| :--- | :---: | :---: | :--- |
-| **Session max current** | `1100` | `A` (UInt16) | Maximal möglicher Ladestrom für die aktuell laufende Ladesession. |
-| **EVSE min current** | `1102` | `A` (UInt16) | Technischer Mindestladestrom, den die Wallbox bereitstellen kann. |
-| **EVSE max current** | `1104` | `A` (UInt16) | Technischer Maximalladestrom der Wallbox. |
-| **Cable max current** | `1106` | `A` (UInt16) | Maximal zulässiger Strom laut Codierung des angeschlossenen Ladekabels. |
+* **Maximaler Session-Strom** (`session_max_current`): Für die aktuelle Session freigegebener Strom in `A` (Input `1100`).
+* **EVSE Minimalstrom / Maximalstrom** (`evse_min_current`, `evse_max_current`): Hardwaregrenzen der Wallbox (Diagnose).
+* **Kabel Maximalstrom** (`cable_max_current`): Codierter Maximalstrom des angeschlossenen Ladekabels (Diagnose).
+* **Session-Energie** (`session_energy`): Geladene Energie der aktuellen Session in `Wh` (Input `1502`–`1503`).
+* **Session-Dauer** (`session_duration`): Dauer der aktuellen/letzten Session in `s`.
+* **Session-Startzeit / Session-Endzeit** (`session_start_time`, `session_end_time`): Aus `hhmmss` formatiert als `HH:MM:SS`.
 
-#### Aktuelle Ladesession
-| Entität | Register | Einheit / Typ | Erläuterung |
-| :--- | :---: | :---: | :--- |
-| **Session energy** | `1502` | `Wh` (UInt32) | In der aktuellen Ladesession übertragene Energiemenge. |
-| **Session start time** | `1504` | `HH:MM:SS` | Startzeit der aktuellen bzw. letzten Ladesession (aus dem UInt32-Format `hhmmss` formatiert). |
-| **Session duration** | `1508` | `s` (UInt32) | Dauer der aktuellen Ladesession in Sekunden. |
-| **Session end time** | `1512` | `HH:MM:SS` | Endzeit der letzten Ladesession (aus dem UInt32-Format `hhmmss` formatiert). |
+### Steuerbare `number`-Entitäten
 
----
+* **Ladestrom** (`charging_current`): Ziel-Ladestrom in `A` (`0`–`32 A`, Holding Register `5004`).
+* **Failsafe-Strom** (`failsafe_current`): Rückfallstrom bei Kommunikationsverlust in `A` (`0`–`32 A`, Holding Register `2000`).
+* **Failsafe-Timeout** (`failsafe_timeout`): Timeout bis zum Aktivieren des Failsafe-Modus in `s` (`6`–`65535 s`, Holding Register `2002`).
 
-### Steuerbare Parameter (Holding-Register, Function Code 03 / 06)
+## Modbus-Register-Referenz (Auszug)
 
-| Entität | Register | Einheit / Typ | Erläuterung |
-| :--- | :---: | :---: | :--- |
-| **Charging current** | `5004` | `A` (UInt16) | Dynamische Ladestromvorgabe vom Energiemanagementsystem (z. B. für PV-Überschussladen). Muss innerhalb des Failsafe-Timeouts aktiv gehalten werden. |
-| **Failsafe current** | `2000` | `A` (UInt16) | Fallback-Ladestrom, den die Wallbox automatisch anwendet, wenn die Modbus-Verbindung zum Master abreißt. |
-| **Failsafe timeout** | `2002` | `s` (UInt16) | Zeitspanne bis zum Auslösen des Failsafe-Stroms bei Kommunikationsabbruch (Standard: `20 s`). |
+| Bereich | Typ | Register | Bedeutung |
+| --- | --- | --- | --- |
+| Identifikation | Input | `100`–`400` | Seriennummer, ID, Marke, Modell, Firmware, Leistung, Phasen |
+| Status & Messwerte | Input | `1000`–`1037` | Zustände, Fehlercode, Ströme, Spannungen, Leistungen, Zähler |
+| Stromgrenzen | Input | `1100`–`1106` | Session-, EVSE- und Kabelgrenzen |
+| Session-Daten | Input | `1502`–`1513` | Energie, Startzeit, Dauer, Endzeit |
+| Failsafe | Holding | `2000`, `2002` | Failsafe-Strom, Failsafe-Timeout |
+| Ladesteuerung | Holding | `5004` | Ladestrom (FC06) |
+| Watchdog / Alive | Holding | `6000` | Wert `1` zyklisch schreiben (FC06) |
 
-*(Hinweis: Das **Alive-Register (`6000`)** wird nicht als eigene Entität angelegt, sondern automatisch im Hintergrund durch den Watchdog der Integration bedient.)*
+## Watchdog & Failsafe-Verhalten
 
----
+Die Vestel EVC04 erwartet bei aktiver Modbus-Steuerung ein regelmäßiges Lebenszeichen. Ist **Keep-Alive** aktiviert, schreibt die Integration in jedem Poll-Zyklus `1` in Register `6000`. Fällt die Kommunikation aus, greifen **Failsafe-Strom** (`2000`) und **Failsafe-Timeout** (`2002`).
 
-## Wichtige Hinweise zur Steuerung (Watchdog)
+## Hinweise & Troubleshooting
 
-Die Vestel EVC04 erwartet bei aktiver Modbus-Steuerung eine regelmäßige Lebenszeichen-Meldung im **Alive-Register (`6000`)**:
-- Der Master schreibt `1` mindestens alle `failsafe_timeout / 2` Sekunden (Minimum: `3 s`).
-- Die Wallbox liest die `1` und setzt das Register selbstständig wieder auf `0` zurück.
-- Bleibt das Signal aus, fällt die Wallbox auf den konfigurierten **Failsafe current** zurück.
-
-Stelle daher sicher, dass das **Abfrageintervall** der Integration kleiner als die Hälfte des eingestellten **Failsafe timeouts** ist (z. B. `scan_interval: 5 s` bei `failsafe_timeout: 20 s`).
-
----
-
-## Fehlerbehebung
-
-- **Verbindung schlägt fehl / `Cannot connect`:** Prüfe, ob Port `502` erreichbar ist und keine andere Integration (z. B. alte `modbus:`-Einträge in der `configuration.yaml` oder evcc) die einzige Modbus-TCP-Verbindung blockiert.
-- **Unplausible Werte:** Kontrolliere, ob die Unit-ID auf `255` steht.
-
----
+* **Deutsche Namen nach Update**: Nach Änderungen an `translations/de.json` oder `translation_key` Home Assistant vollständig neu starten. Bestehende Entitäten mit älterem Anzeigenamen lassen sich in der Entity Registry zurücksetzen.
+* **Modbus-TCP am Gerät prüfen**: Falls keine Verbindung zustande kommt, prüfe IP/Port, Firewall sowie ob Modbus TCP in der Wallbox-Konfiguration freigegeben ist.
+* **Validierung**: Das Repository nutzt `.github/workflows/validate.yml` für `hassfest` und HACS-Prüfungen.
+* **Support**: Fehlerberichte und Wünsche bitte über [GitHub Issues](https://github.com/michaelsuess7981/ha-vestel-evc04/issues) melden.
 
 ## Lizenz
 
-Dieses Projekt steht unter der [MIT-Lizenz](LICENSE).
+Dieses Projekt steht unter der im Repository hinterlegten [Lizenz](LICENSE).

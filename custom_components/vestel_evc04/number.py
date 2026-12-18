@@ -30,7 +30,7 @@ class VestelNumberDescription(NumberEntityDescription):
 NUMBERS: tuple[VestelNumberDescription, ...] = (
     VestelNumberDescription(
         key="charging_current",
-        name="Charging current",
+        translation_key="charging_current",
         address=5004,
         native_min_value=0,
         native_max_value=32,
@@ -41,7 +41,7 @@ NUMBERS: tuple[VestelNumberDescription, ...] = (
     ),
     VestelNumberDescription(
         key="failsafe_current",
-        name="Failsafe current",
+        translation_key="failsafe_current",
         address=2000,
         native_min_value=0,
         native_max_value=32,
@@ -53,7 +53,7 @@ NUMBERS: tuple[VestelNumberDescription, ...] = (
     ),
     VestelNumberDescription(
         key="failsafe_timeout",
-        name="Failsafe timeout",
+        translation_key="failsafe_timeout",
         address=2002,
         native_min_value=6,
         native_max_value=65535,

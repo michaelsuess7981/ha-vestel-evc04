@@ -21,5 +21,104 @@
     "abort": {
       "already_configured": "Diese Wallbox ist bereits eingerichtet."
     }
+  },
+  "entity": {
+    "sensor": {
+      "serial_number": {
+        "name": "Seriennummer"
+      },
+      "charge_point_id": {
+        "name": "Ladepunkt-ID"
+      },
+      "charge_point_power": {
+        "name": "Maximale Ladeleistung"
+      },
+      "number_of_phases": {
+        "name": "Anzahl der Phasen"
+      },
+      "charge_point_state": {
+        "name": "Ladepunktstatus"
+      },
+      "charging_state": {
+        "name": "Ladestatus"
+      },
+      "equipment_state": {
+        "name": "Gerätestatus"
+      },
+      "cable_state": {
+        "name": "Kabelstatus"
+      },
+      "evse_fault_code": {
+        "name": "EVSE-Fehlercode"
+      },
+      "current_l1": {
+        "name": "Stromstärke L1"
+      },
+      "current_l2": {
+        "name": "Stromstärke L2"
+      },
+      "current_l3": {
+        "name": "Stromstärke L3"
+      },
+      "voltage_l1": {
+        "name": "Spannung L1"
+      },
+      "voltage_l2": {
+        "name": "Spannung L2"
+      },
+      "voltage_l3": {
+        "name": "Spannung L3"
+      },
+      "power_total": {
+        "name": "Wirkleistung gesamt"
+      },
+      "power_l1": {
+        "name": "Wirkleistung L1"
+      },
+      "power_l2": {
+        "name": "Wirkleistung L2"
+      },
+      "power_l3": {
+        "name": "Wirkleistung L3"
+      },
+      "meter_reading": {
+        "name": "Zählerstand"
+      },
+      "session_max_current": {
+        "name": "Maximaler Session-Strom"
+      },
+      "evse_min_current": {
+        "name": "EVSE Minimalstrom"
+      },
+      "evse_max_current": {
+        "name": "EVSE Maximalstrom"
+      },
+      "cable_max_current": {
+        "name": "Kabel Maximalstrom"
+      },
+      "session_energy": {
+        "name": "Session-Energie"
+      },
+      "session_duration": {
+        "name": "Session-Dauer"
+      },
+      "session_start_time": {
+        "name": "Session-Startzeit"
+      },
+      "session_end_time": {
+        "name": "Session-Endzeit"
+      }
+    },
+    "number": {
+      "charging_current": {
+        "name": "Ladestrom"
+      },
+      "failsafe_current": {
+        "name": "Failsafe-Strom"
+      },
+      "failsafe_timeout": {
+        "name": "Failsafe-Timeout"
+      }
+    }
   }
 }
