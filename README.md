@@ -1,5 +1,10 @@
 # Vestel EVC04 Wallbox – Home Assistant Integration
 
+[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://github.com/hacs/integration)
+[![GitHub Release](https://img.shields.io/github/v/release/michaelsuess7981/ha-vestel-evc04?style=for-the-badge&color=green)](https://github.com/michaelsuess7981/ha-vestel-evc04/releases)
+[![License](https://img.shields.io/github/license/michaelsuess7981/ha-vestel-evc04?style=for-the-badge)](LICENSE)
+[![Validate Integration](https://img.shields.io/github/actions/workflow/status/michaelsuess7981/ha-vestel-evc04/validate.yml?style=for-the-badge&label=Validation)](https://github.com/michaelsuess7981/ha-vestel-evc04/actions/workflows/validate.yml)
+
 Eine native Home Assistant Custom Integration zur vollständigen Anbindung der **Vestel EVC04** AC-Wallbox über **Modbus TCP**.
 
 Die gleiche Firmware wird auch unter anderen Markennamen vertrieben (z. B. **Webasto Unite**, **Ampure Unite**, **E.ON Drive vBox**), sodass diese Integration in der Regel ebenfalls kompatibel ist.
