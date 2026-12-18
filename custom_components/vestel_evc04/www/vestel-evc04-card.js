@@ -6,6 +6,7 @@ class VestelEvc04DashboardCard extends HTMLElement {
     this._config = {};
     this._rendered = false;
     this._history = [];
+    this._pendingValues = {};
   }
 
   setConfig(config) {
@@ -43,7 +44,7 @@ class VestelEvc04DashboardCard extends HTMLElement {
     );
   }
 
-  _state(domain, suffix, fallback = "—") {
+  _state(domain, suffix, fallback = "\u2014") {
     const eid = this._findEntity(domain, suffix);
     if (!eid) return fallback;
     const s = this._hass.states[eid];
@@ -87,7 +88,7 @@ class VestelEvc04DashboardCard extends HTMLElement {
 
   _sparklineSvg() {
     if (this._history.length < 2) {
-      return `<div class="muted">Sammle Live-Verlauf…</div>`;
+      return `<div class="muted">Sammle Live-Verlauf\u2026</div>`;
     }
     const w = 560;
     const h = 76;
@@ -170,9 +171,9 @@ class VestelEvc04DashboardCard extends HTMLElement {
     const cableState = this._state("sensor", "cable_state");
     const phases = this._state("sensor", "number_of_phases");
 
-    const curA = this._num("number", "charging_current", 0);
-    const safeA = this._num("number", "failsafe_current", 0);
-    const safeT = this._num("number", "failsafe_timeout", 60);
+    const curA = this._pendingValues.charging_current ?? this._num("number", "charging_current", 0);
+    const safeA = this._pendingValues.failsafe_current ?? this._num("number", "failsafe_current", 0);
+    const safeT = this._pendingValues.failsafe_timeout ?? this._num("number", "failsafe_timeout", 60);
 
     const l1 = [this._num("sensor", "current_l1"), this._num("sensor", "voltage_l1"), this._num("sensor", "power_l1")];
     const l2 = [this._num("sensor", "current_l2"), this._num("sensor", "voltage_l2"), this._num("sensor", "power_l2")];
@@ -180,18 +181,18 @@ class VestelEvc04DashboardCard extends HTMLElement {
 
     root.innerHTML = `
       <div class="header">
-        <div class="title">⚡ ${this._config.title}</div>
+        <div class="title">\u26a1 ${this._config.title}</div>
         <div class="pills">
-          <span class="pill">${cpState} · ${chState}</span>
-          <span class="pill alt">${cableState} · ${phases}</span>
+          <span class="pill">${cpState} \u00b7 ${chState}</span>
+          <span class="pill alt">${cableState} \u00b7 ${phases}</span>
         </div>
       </div>
 
       <div class="grid-kpi">
         <div class="kpi"><div class="kpi-lbl">Wirkleistung</div><div class="kpi-val">${power.toFixed(0)} W</div></div>
-        <div class="kpi"><div class="kpi-lbl">Zählerstand</div><div class="kpi-val">${meter.toFixed(1)} kWh</div></div>
+        <div class="kpi"><div class="kpi-lbl">Z\u00e4hlerstand</div><div class="kpi-val">${meter.toFixed(1)} kWh</div></div>
         <div class="kpi"><div class="kpi-lbl">Session-Energie</div><div class="kpi-val">${sessionEnergy.toFixed(0)} Wh</div></div>
-        <div class="kpi"><div class="kpi-lbl">Start / Ende</div><div class="kpi-val" style="font-size:17px;margin-top:8px;">${this._state("sensor", "session_start_time")} · ${this._state("sensor", "session_end_time")}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Start / Ende</div><div class="kpi-val" style="font-size:17px;margin-top:8px;">${this._state("sensor", "session_start_time")} \u00b7 ${this._state("sensor", "session_end_time")}</div></div>
       </div>
 
       <div class="gauges">
@@ -246,8 +247,18 @@ class VestelEvc04DashboardCard extends HTMLElement {
       const s = root.getElementById(sliderId);
       const l = root.getElementById(labelId);
       const b = root.getElementById(btnId);
-      if (s && l) s.addEventListener("input", () => (l.textContent = `${s.value} ${unit}`));
-      if (b && s) b.addEventListener("click", () => this._setNumber(suffix, s.value));
+      if (s && l) {
+        s.addEventListener("input", () => {
+          this._pendingValues[suffix] = Number(s.value);
+          l.textContent = `${s.value} ${unit}`;
+        });
+      }
+      if (b && s) {
+        b.addEventListener("click", async () => {
+          await this._setNumber(suffix, s.value);
+          delete this._pendingValues[suffix];
+        });
+      }
     };
     bind("s_cur", "v_cur", "b_cur", "charging_current", "A");
     bind("s_safe", "v_safe", "b_safe", "failsafe_current", "A");
@@ -255,10 +266,14 @@ class VestelEvc04DashboardCard extends HTMLElement {
   }
 }
 
-customElements.define("vestel-evc04-dashboard-card", VestelEvc04DashboardCard);
+if (!customElements.get("vestel-evc04-dashboard-card")) {
+  customElements.define("vestel-evc04-dashboard-card", VestelEvc04DashboardCard);
+}
 window.customCards = window.customCards || [];
-window.customCards.push({
-  type: "vestel-evc04-dashboard-card",
-  name: "Vestel EVC04 Live JS Dashboard",
-  description: "Modern JavaScript Lovelace card with SVG gauges, sparkline and live controls.",
-});
+if (!window.customCards.some((c) => c.type === "vestel-evc04-dashboard-card")) {
+  window.customCards.push({
+    type: "vestel-evc04-dashboard-card",
+    name: "Vestel EVC04 Live JS Dashboard",
+    description: "Modern JavaScript Lovelace card with SVG gauges, sparkline and live controls.",
+  });
+}
