@@ -1,0 +1,5 @@
+{
+  "name": "Vestel EVC04 Wallbox",
+  "render_readme": true,
+  "homeassistant": "2024.1.0"
+}

@@ -1,0 +1,10 @@
+{
+  "domain": "vestel_evc04",
+  "name": "Vestel EVC04 Wallbox",
+  "codeowners": ["@dein-github-name"],
+  "config_flow": true,
+  "documentation": "https://github.com/dein-github-name/ha-vestel-evc04",
+  "iot_class": "local_polling",
+  "requirements": ["pymodbus>=3.6.0"],
+  "version": "1.0.0"
+}

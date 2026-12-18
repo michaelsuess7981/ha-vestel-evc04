@@ -1,0 +1,25 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vestel EVC04 Wallbox einrichten",
+        "description": "Gib die Modbus-TCP-Verbindungsdaten deiner Vestel EVC04 (oder baugleichen Webasto/E.ON Drive) Wallbox ein.",
+        "data": {
+          "host": "IP-Adresse / Hostname",
+          "port": "Modbus TCP Port",
+          "unit_id": "Unit-ID (Slave)",
+          "scan_interval": "Abfrageintervall (Sekunden)",
+          "keep_alive": "Alive-Register (Watchdog) aktivieren"
+        },
+        "data_description": {
+          "unit_id": "Standard laut Vestel-Spezifikation ist 255.",
+          "scan_interval": "Empfohlen: 5 Sekunden (für zuverlässigen Watchdog).",
+          "keep_alive": "Schreibt zyklisch 1 in Register 6000, damit die Wallbox nicht auf den Failsafe-Strom zurückfällt."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Diese Wallbox ist bereits eingerichtet."
+    }
+  }
+}
