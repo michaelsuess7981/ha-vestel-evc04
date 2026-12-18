@@ -3,26 +3,46 @@
 Alle wesentlichen Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) und folgt [Semantic Versioning](https://semver.org/).
 
+## [1.0.8] - 2026-12-18
+
+### Hinzugefügt
+- Modernes JavaScript-Custom-Card-Dashboard (`www/vestel-evc04/vestel-evc04-card.js`) mit Shadow DOM, SVG-Gauges, Live-Sparkline, 3-Phasen-Ansicht und Steuerungs-Slidern.
+- Automatische Auslieferung über `StaticPathConfig` und Registrierung als Lovelace-Modul in `__init__.py`.
+
+### Geändert
+- `manifest.json` auf Version `1.0.8` aktualisiert.
+- Vollständige `README.md` und `CHANGELOG.md` wiederhergestellt.
+
+## [1.0.7] - 2026-12-18
+
+### Hinzugefügt
+- Entwurf eines eigenständigen Java/Spring-Boot-Dashboards (später durch die native JS-Custom-Card in `1.0.8` ersetzt).
+
+## [1.0.6] - 2026-12-18
+
+### Geändert
+- `coordinator.py`: Modbus-TCP-Timeout auf `8` Sekunden erhöht und `retries=1` gesetzt, um Timeouts/Retries bei parallelen Zugriffen zu reduzieren.
+- `manifest.json` auf Version `1.0.6` aktualisiert.
+
+## [1.0.5] - 2026-12-18
+
+### Hinzugefügt
+- Integriertes Lovelace-Dashboard (`dashboards/vestel_evc04.yaml`) und Registrierungs-Hook in `__init__.py`.
+
 ## [1.0.4] - 2026-12-18
 
 ### Hinzugefügt
 - Übersetzung der Statuswerte (`Running`, `Available`, `Cable Connected`, Phasenanzahl, Geräte- und Ladepunktstatus) über `SensorDeviceClass.ENUM`, `options` und `entity.sensor.<key>.state` in `translations/de.json` und `translations/en.json`.
 
-### Geändert
-- `manifest.json` auf Version `1.0.4` aktualisiert.
-- `CHANGELOG.md` und `README.md` auf den aktuellen Stand gebracht.
-
 ## [1.0.3] - 2026-12-18
 
 ### Geändert
-- `manifest.json` auf Version `1.0.3` aktualisiert.
-- `README.md` und `CHANGELOG.md` auf den aktuellen Stand gebracht.
+- `manifest.json` auf Version `1.0.3` aktualisiert und Metadaten synchronisiert.
 
 ## [1.0.2] - 2026-12-18
 
 ### Geändert
-- `manifest.json` auf Version `1.0.2` aktualisiert.
-- `README.md` und `CHANGELOG.md` auf dem aktuellen Stand gehalten.
+- `manifest.json` auf Version `1.0.2` aktualisiert und Download-Paket aktualisiert.
 
 ## [1.0.1] - 2026-12-18
 
@@ -37,3 +57,10 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 ### Hinzugefügt
 - Erstes Release der Home Assistant Integration für Vestel EVC04 Wallboxen.
+- UI-basierter Config Flow für Host, Port, Unit-ID, Abfrageintervall und Keep-Alive.
+- `DataUpdateCoordinator` mit persistenter Modbus-TCP-Verbindung und automatischem Watchdog (`6000`).
+- Sensoren für Identifikation, Status, Ströme, Spannungen, Leistungen, Zählerstand (`0.1 kWh` Skalierung), Stromgrenzen und Session-Daten.
+- Formatierung der Session-Start- und Endzeiten (`hhmmss`) als lesbares `HH:MM:SS`.
+- Schreibbare `number`-Entitäten für Ladestrom (`5004`), Failsafe-Strom (`2000`) und Failsafe-Timeout (`2002`).
+- Deutsche und englische Übersetzungen.
+- GitHub-Actions-Workflow für `hassfest` und `hacs/action` Validierung.

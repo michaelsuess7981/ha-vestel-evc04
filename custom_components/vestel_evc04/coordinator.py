@@ -65,7 +65,7 @@ class VestelEVC04Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.port = port
         self.unit_id = unit_id
         self.keep_alive = keep_alive
-        self._client = AsyncModbusTcpClient(host=host, port=port, timeout=5)
+        self._client = AsyncModbusTcpClient(host=host, port=port, timeout=8, retries=1)
         self._lock = asyncio.Lock()
         self.device_info_data: dict[str, Any] = {}
 
