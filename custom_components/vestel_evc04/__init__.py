@@ -1,6 +1,7 @@
 """The Vestel EVC04 Wallbox integration."""
 from __future__ import annotations
 
+import inspect
 import logging
 from pathlib import Path
 
@@ -24,13 +25,14 @@ from .coordinator import VestelEVC04Coordinator
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.NUMBER]
-JS_URL_PATH = f"/{DOMAIN}/vestel-evc04-card.js"
-JS_FILE_PATH = Path(__file__).parent / "www" / "vestel-evc04" / "vestel-evc04-card.js"
+WIDGET_URL_PATH = f"/{DOMAIN}/vestel-evc04-card.js"
+WIDGET_FILE_PATH = Path(__file__).parent / "www" / "vestel-evc04" / "vestel-evc04-card.js"
 
 
 async def _async_register_widget(hass: HomeAssistant) -> None:
-    """Expose the bundled JavaScript widget and register it in Lovelace resources."""
-    if not JS_FILE_PATH.exists():
+    """Expose the JavaScript widget and register it as a Lovelace module resource."""
+    if not WIDGET_FILE_PATH.exists():
+        _LOGGER.warning("Widget JS file missing at %s", WIDGET_FILE_PATH)
         return
 
     domain_data = hass.data.setdefault(DOMAIN, {})
@@ -38,8 +40,8 @@ async def _async_register_widget(hass: HomeAssistant) -> None:
         await hass.http.async_register_static_paths(
             [
                 StaticPathConfig(
-                    url_path=JS_URL_PATH,
-                    path=str(JS_FILE_PATH),
+                    url_path=WIDGET_URL_PATH,
+                    path=str(WIDGET_FILE_PATH),
                     cache_headers=False,
                 )
             ]
@@ -54,11 +56,22 @@ async def _async_register_widget(hass: HomeAssistant) -> None:
     try:
         if hasattr(resources, "async_load") and not getattr(resources, "loaded", True):
             await resources.async_load()
-        existing = [item.get("url", "") for item in resources.async_items()]
-        if not any(JS_URL_PATH in url for url in existing):
-            await resources.async_create_item(
-                {"res_type": "module", "url": f"{JS_URL_PATH}?v=1.1.0"}
-            )
+
+        items = resources.async_items()
+        if inspect.isawaitable(items):
+            items = await items
+
+        existing = [
+            item.get("url", "")
+            for item in items
+            if isinstance(item, dict)
+        ]
+        target_url = f"{WIDGET_URL_PATH}?v=1.1.2"
+        if not any(WIDGET_URL_PATH in url for url in existing):
+            if hasattr(resources, "async_create_item"):
+                await resources.async_create_item(
+                    {"res_type": "module", "url": target_url}
+                )
     except Exception as err:  # pragma: no cover - defensive guard across HA versions
         _LOGGER.debug("Could not auto-register Lovelace widget resource: %s", err)
 

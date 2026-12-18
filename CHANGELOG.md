@@ -3,6 +3,23 @@
 Alle wesentlichen Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) und folgt [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-18
+
+### Entfernt
+- Verbliebenen `dashboards/`-Ordner endgültig entfernt; die Integration liefert ausschließlich das Widget (`custom:vestel-evc04-dashboard-card`) für beliebige Dashboards.
+
+### Geändert
+- Version auf `1.1.2` angehoben.
+
+## [1.1.1] - 2026-12-18
+
+### Behoben
+- `manifest.json`: `"after_dependencies": ["http", "lovelace"]` gesetzt, um den `hassfest`-Fehler `[DEPENDENCIES]` für `http` zu beheben.
+- `__init__.py`: Kompatible Behandlung von `resources.async_items()` (sync/async) beim Registrieren des JS-Widgets.
+
+### Geändert
+- Version auf `1.1.1` angehoben.
+
 ## [1.1.0] - 2026-12-18
 
 ### Entfernt
