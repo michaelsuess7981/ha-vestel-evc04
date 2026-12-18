@@ -3,6 +3,15 @@
 Alle wesentlichen Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) und folgt [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-18
+
+### Entfernt
+- Statisches YAML-Dashboard (`dashboards/vestel_evc04.yaml`) aus der Integration entfernt.
+
+### Geändert
+- Fokus auf das JavaScript-Dashboard-Widget (`custom:vestel-evc04-dashboard-card`), bereitgestellt über `StaticPathConfig` unter `/vestel_evc04/vestel-evc04-card.js`.
+- `manifest.json`, `__init__.py`, `README.md` und `CHANGELOG.md` auf Version `1.1.0` aktualisiert.
+
 ## [1.0.9] - 2026-12-18
 
 ### Behoben

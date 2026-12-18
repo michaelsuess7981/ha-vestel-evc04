@@ -3,9 +3,8 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any
 
-from homeassistant.components import frontend, lovelace
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant
@@ -25,53 +24,43 @@ from .coordinator import VestelEVC04Coordinator
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.NUMBER]
-DASHBOARD_URL_PATH = "vestel-evc04"
-DASHBOARD_FILENAME = Path(__file__).parent / "dashboards" / "vestel_evc04.yaml"
+JS_URL_PATH = f"/{DOMAIN}/vestel-evc04-card.js"
+JS_FILE_PATH = Path(__file__).parent / "www" / "vestel-evc04" / "vestel-evc04-card.js"
 
 
-async def _async_register_dashboard(hass: HomeAssistant) -> None:
-    """Register the bundled Lovelace dashboard once if Lovelace is available."""
-    if not DASHBOARD_FILENAME.exists():
+async def _async_register_widget(hass: HomeAssistant) -> None:
+    """Expose the bundled JavaScript widget and register it in Lovelace resources."""
+    if not JS_FILE_PATH.exists():
         return
 
-    dashboards = hass.data.get("lovelace")
-    if dashboards is None:
-        return
-
-    # Avoid duplicate registration across reloads or multiple entries
     domain_data = hass.data.setdefault(DOMAIN, {})
-    if domain_data.get("dashboard_registered"):
+    if not domain_data.get("static_path_registered"):
+        await hass.http.async_register_static_paths(
+            [
+                StaticPathConfig(
+                    url_path=JS_URL_PATH,
+                    path=str(JS_FILE_PATH),
+                    cache_headers=False,
+                )
+            ]
+        )
+        domain_data["static_path_registered"] = True
+
+    lovelace_data = hass.data.get("lovelace")
+    resources = getattr(lovelace_data, "resources", None)
+    if resources is None:
         return
 
     try:
-        config: dict[str, Any] = {
-            "mode": "yaml",
-            "title": "Vestel EVC04",
-            "icon": "mdi:ev-station",
-            "show_in_sidebar": True,
-            "require_admin": False,
-            "filename": str(DASHBOARD_FILENAME),
-        }
-        if hasattr(lovelace, "dashboard"):
-            store = lovelace.dashboard.LovelaceYAML(
-                hass, url_path=DASHBOARD_URL_PATH, config=config
+        if hasattr(resources, "async_load") and not getattr(resources, "loaded", True):
+            await resources.async_load()
+        existing = [item.get("url", "") for item in resources.async_items()]
+        if not any(JS_URL_PATH in url for url in existing):
+            await resources.async_create_item(
+                {"res_type": "module", "url": f"{JS_URL_PATH}?v=1.1.0"}
             )
-            if isinstance(getattr(dashboards, "dashboards", None), dict):
-                dashboards.dashboards[DASHBOARD_URL_PATH] = store
-        frontend.async_register_built_in_panel(
-            hass,
-            component_name="lovelace",
-            sidebar_title="Vestel EVC04",
-            sidebar_icon="mdi:ev-station",
-            frontend_url_path=DASHBOARD_URL_PATH,
-            config={"mode": "yaml"},
-            require_admin=False,
-            update=True,
-        )
-        domain_data["dashboard_registered"] = True
-        _LOGGER.debug("Registered Vestel EVC04 dashboard at /%s", DASHBOARD_URL_PATH)
-    except Exception as err:  # pragma: no cover - defensive guard for HA versions
-        _LOGGER.warning("Could not auto-register Vestel EVC04 dashboard: %s", err)
+    except Exception as err:  # pragma: no cover - defensive guard across HA versions
+        _LOGGER.debug("Could not auto-register Lovelace widget resource: %s", err)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -98,7 +87,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    await _async_register_dashboard(hass)
+    await _async_register_widget(hass)
     return True
 
 
