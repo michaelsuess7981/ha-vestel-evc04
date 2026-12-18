@@ -3,6 +3,21 @@
 Alle wesentlichen Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) und folgt [Semantic Versioning](https://semver.org/).
 
+## [1.1.4] - 2026-12-18
+
+### Geändert
+- Widget-JS flach unter `custom_components/vestel_evc04/www/vestel-evc04-card.js` abgelegt und den verschachtelten Unterordner `www/vestel-evc04/` entfernt.
+- `WIDGET_FILE_PATH` in `__init__.py` auf `www/vestel-evc04-card.js` angepasst.
+- `manifest.json`, `README.md` und `CHANGELOG.md` auf Version `1.1.4` aktualisiert.
+
+## [1.1.3] - 2026-12-18
+
+### Hinzugefügt
+- `www/vestel-evc04-card.js` direkt im Paket-Root ergänzt, um die Ablage unter `/config/www/vestel-evc04-card.js` (`/local/vestel-evc04-card.js`) ohne verschachtelten Unterordner zu unterstützen.
+
+### Geändert
+- Version auf `1.1.3` angehoben.
+
 ## [1.1.2] - 2026-12-18
 
 ### Entfernt

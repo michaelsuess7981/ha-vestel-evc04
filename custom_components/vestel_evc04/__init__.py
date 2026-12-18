@@ -26,7 +26,7 @@ _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.NUMBER]
 WIDGET_URL_PATH = f"/{DOMAIN}/vestel-evc04-card.js"
-WIDGET_FILE_PATH = Path(__file__).parent / "www" / "vestel-evc04" / "vestel-evc04-card.js"
+WIDGET_FILE_PATH = Path(__file__).parent / "www" / "vestel-evc04-card.js"
 
 
 async def _async_register_widget(hass: HomeAssistant) -> None:
@@ -66,7 +66,7 @@ async def _async_register_widget(hass: HomeAssistant) -> None:
             for item in items
             if isinstance(item, dict)
         ]
-        target_url = f"{WIDGET_URL_PATH}?v=1.1.2"
+        target_url = f"{WIDGET_URL_PATH}?v=1.1.4"
         if not any(WIDGET_URL_PATH in url for url in existing):
             if hasattr(resources, "async_create_item"):
                 await resources.async_create_item(
