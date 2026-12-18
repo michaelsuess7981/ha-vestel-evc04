@@ -187,12 +187,24 @@ class VestelEVC04Coordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _read_static_info(self) -> None:
         """Read identification registers once."""
-        serial_r = await self._call_modbus("read_input_registers", 100, 25)
-        cp_id_r = await self._call_modbus("read_input_registers", 130, 50)
-        brand_r = await self._call_modbus("read_input_registers", 190, 10)
-        model_r = await self._call_modbus("read_input_registers", 210, 5)
-        fw_r = await self._call_modbus("read_input_registers", 230, 50)
-        pwr_r = await self._call_modbus("read_input_registers", 400, 5)
+        serial_r = await self._call_modbus(
+            "read_input_registers", address=100, count=25
+        )
+        cp_id_r = await self._call_modbus(
+            "read_input_registers", address=130, count=50
+        )
+        brand_r = await self._call_modbus(
+            "read_input_registers", address=190, count=10
+        )
+        model_r = await self._call_modbus(
+            "read_input_registers", address=210, count=5
+        )
+        fw_r = await self._call_modbus(
+            "read_input_registers", address=230, count=50
+        )
+        pwr_r = await self._call_modbus(
+            "read_input_registers", address=400, count=5
+        )
 
         self.device_info_data = {
             "serial_number": _decode_string(serial_r.registers) if not serial_r.isError() else "",
