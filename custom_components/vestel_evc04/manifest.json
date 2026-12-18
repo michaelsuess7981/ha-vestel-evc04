@@ -9,7 +9,6 @@
   ],
   "config_flow": true,
   "documentation": "https://github.com/michaelsuess7981/ha-vestel-evc04",
-
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/michaelsuess7981/ha-vestel-evc04/issues",
   "requirements": [
