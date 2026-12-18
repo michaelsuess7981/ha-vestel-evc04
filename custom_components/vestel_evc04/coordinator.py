@@ -80,12 +80,22 @@ class VestelEVC04Coordinator(DataUpdateCoordinator[dict[str, Any]]):
             if not connected:
                 raise UpdateFailed(f"Cannot connect to {self.host}:{self.port}")
 
+    async def _call_modbus(self, method_name: str, *args: Any, **kwargs: Any) -> Any:
+        """Call pymodbus client method compatible across pymodbus versions."""
+        method = getattr(self._client, method_name)
+        for kw in ("device_id", "slave", "unit"):
+            try:
+                return await method(*args, **{kw: self.unit_id}, **kwargs)
+            except TypeError:
+                continue
+        return await method(*args, **kwargs)
+
     async def async_write_holding_register(self, address: int, value: int) -> None:
         """Write a single UInt16 holding register (FC06)."""
         async with self._lock:
             await self._ensure_connected()
-            result = await self._client.write_register(
-                address=address, value=value, slave=self.unit_id
+            result = await self._call_modbus(
+                "write_register", address=address, value=value
             )
             if result.isError():
                 raise ModbusException(f"Failed writing {value} to register {address}")
@@ -104,8 +114,8 @@ class VestelEVC04Coordinator(DataUpdateCoordinator[dict[str, Any]]):
                 data.update(self.device_info_data)
 
                 # Block 1: Status & Messwerte (Input 1000..1037)
-                r1 = await self._client.read_input_registers(
-                    address=1000, count=38, slave=self.unit_id
+                r1 = await self._call_modbus(
+                    "read_input_registers", address=1000, count=38
                 )
                 if r1.isError():
                     raise UpdateFailed(f"Modbus error reading block 1000: {r1}")
@@ -128,8 +138,8 @@ class VestelEVC04Coordinator(DataUpdateCoordinator[dict[str, Any]]):
                 data["meter_reading"] = round(_decode_u32(regs[36:38]) * 0.1, 1)
 
                 # Block 2: Stromgrenzen (Input 1100..1106)
-                r2 = await self._client.read_input_registers(
-                    address=1100, count=7, slave=self.unit_id
+                r2 = await self._call_modbus(
+                    "read_input_registers", address=1100, count=7
                 )
                 if not r2.isError():
                     data["session_max_current"] = r2.registers[0]
@@ -138,8 +148,8 @@ class VestelEVC04Coordinator(DataUpdateCoordinator[dict[str, Any]]):
                     data["cable_max_current"] = r2.registers[6]
 
                 # Block 3: Session-Daten (Input 1502..1513)
-                r3 = await self._client.read_input_registers(
-                    address=1502, count=12, slave=self.unit_id
+                r3 = await self._call_modbus(
+                    "read_input_registers", address=1502, count=12
                 )
                 if not r3.isError():
                     data["session_energy"] = _decode_u32(r3.registers[0:2])
@@ -152,23 +162,23 @@ class VestelEVC04Coordinator(DataUpdateCoordinator[dict[str, Any]]):
                     )
 
                 # Holding Register lesen (2000, 2002, 5004)
-                h1 = await self._client.read_holding_registers(
-                    address=2000, count=3, slave=self.unit_id
+                h1 = await self._call_modbus(
+                    "read_holding_registers", address=2000, count=3
                 )
                 if not h1.isError():
                     data["failsafe_current"] = h1.registers[0]
                     data["failsafe_timeout"] = h1.registers[2]
 
-                h2 = await self._client.read_holding_registers(
-                    address=5004, count=1, slave=self.unit_id
+                h2 = await self._call_modbus(
+                    "read_holding_registers", address=5004, count=1
                 )
                 if not h2.isError():
                     data["charging_current"] = h2.registers[0]
 
                 # Watchdog / Alive-Register bedienen (6000)
                 if self.keep_alive:
-                    await self._client.write_register(
-                        address=6000, value=1, slave=self.unit_id
+                    await self._call_modbus(
+                        "write_register", address=6000, value=1
                     )
 
                 return data
@@ -177,12 +187,12 @@ class VestelEVC04Coordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _read_static_info(self) -> None:
         """Read identification registers once."""
-        serial_r = await self._client.read_input_registers(100, 25, slave=self.unit_id)
-        cp_id_r = await self._client.read_input_registers(130, 50, slave=self.unit_id)
-        brand_r = await self._client.read_input_registers(190, 10, slave=self.unit_id)
-        model_r = await self._client.read_input_registers(210, 5, slave=self.unit_id)
-        fw_r = await self._client.read_input_registers(230, 50, slave=self.unit_id)
-        pwr_r = await self._client.read_input_registers(400, 5, slave=self.unit_id)
+        serial_r = await self._call_modbus("read_input_registers", 100, 25)
+        cp_id_r = await self._call_modbus("read_input_registers", 130, 50)
+        brand_r = await self._call_modbus("read_input_registers", 190, 10)
+        model_r = await self._call_modbus("read_input_registers", 210, 5)
+        fw_r = await self._call_modbus("read_input_registers", 230, 50)
+        pwr_r = await self._call_modbus("read_input_registers", 400, 5)
 
         self.device_info_data = {
             "serial_number": _decode_string(serial_r.registers) if not serial_r.isError() else "",
