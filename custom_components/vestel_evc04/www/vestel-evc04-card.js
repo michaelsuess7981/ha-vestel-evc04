@@ -157,8 +157,9 @@ class VestelEvc04DashboardCard extends HTMLElement {
   }
 
   _update() {
-    const root = this.shadowRoot?.getElementById("root");
-    if (!root || !this._hass) return;
+    const shadow = this.shadowRoot;
+    const root = shadow?.getElementById("root");
+    if (!shadow || !root || !this._hass) return;
 
     const power = this._num("sensor", "power_total", 0);
     this._history.push(power);
@@ -244,9 +245,9 @@ class VestelEvc04DashboardCard extends HTMLElement {
     `;
 
     const bind = (sliderId, labelId, btnId, suffix, unit) => {
-      const s = root.getElementById(sliderId);
-      const l = root.getElementById(labelId);
-      const b = root.getElementById(btnId);
+      const s = shadow.getElementById(sliderId);
+      const l = shadow.getElementById(labelId);
+      const b = shadow.getElementById(btnId);
       if (s && l) {
         s.addEventListener("input", () => {
           this._pendingValues[suffix] = Number(s.value);
