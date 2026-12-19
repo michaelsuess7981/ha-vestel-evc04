@@ -25,6 +25,7 @@ from .coordinator import VestelEVC04Coordinator
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.NUMBER]
+WIDGET_VERSION = "1.1.5"
 WIDGET_URL_PATH = f"/{DOMAIN}/vestel-evc04-card.js"
 WIDGET_FILE_PATH = Path(__file__).parent / "www" / "vestel-evc04-card.js"
 
@@ -66,11 +67,25 @@ async def _async_register_widget(hass: HomeAssistant) -> None:
             for item in items
             if isinstance(item, dict)
         ]
-        target_url = f"{WIDGET_URL_PATH}?v=1.1.4"
-        if not any(WIDGET_URL_PATH in url for url in existing):
+        target_url = f"{WIDGET_URL_PATH}?v={WIDGET_VERSION}"
+        matched_item = next(
+            (
+                item
+                for item in items
+                if isinstance(item, dict) and WIDGET_URL_PATH in item.get("url", "")
+            ),
+            None,
+        )
+        if matched_item is None:
             if hasattr(resources, "async_create_item"):
                 await resources.async_create_item(
                     {"res_type": "module", "url": target_url}
+                )
+        elif matched_item.get("url") != target_url and hasattr(resources, "async_update_item"):
+            item_id = matched_item.get("id")
+            if item_id is not None:
+                await resources.async_update_item(
+                    item_id, {"res_type": "module", "url": target_url}
                 )
     except Exception as err:  # pragma: no cover - defensive guard across HA versions
         _LOGGER.debug("Could not auto-register Lovelace widget resource: %s", err)
