@@ -18,7 +18,7 @@ class VestelEvc04DashboardCardEditor extends HTMLElement {
       show_flow: true,
       show_kpis: true,
       show_phases: true,
-      show_sparkline: true,
+      show_sparkline: false,
       show_controls: true,
       show_failsafe_controls: false,
       quick_currents: "6,10,13,16",
@@ -70,17 +70,17 @@ class VestelEvc04DashboardCardEditor extends HTMLElement {
     const entityFields = [
       ["power_total", "Wirkleistung gesamt (Sensor)", "sensor.vestel_evc04_active_power_total"],
       ["meter_reading", "Z\u00e4hlerstand (Sensor)", "sensor.vestel_evc04_meter_reading"],
-      ["session_energy", "Session-Energie (Sensor)", "sensor.vestel_evc04_session_energy"],
-      ["session_start_time", "Session-Startzeit (Sensor)", "sensor.vestel_evc04_session_start_time"],
-      ["session_end_time", "Session-Endzeit (Sensor)", "sensor.vestel_evc04_session_end_time"],
+      ["session_energy", "Sitzungs-Energie (Sensor)", "sensor.vestel_evc04_session_energy"],
+      ["session_start_time", "Sitzung Startzeit (Sensor)", "sensor.vestel_evc04_session_start_time"],
+      ["session_end_time", "Sitzung Endzeit (Sensor)", "sensor.vestel_evc04_session_end_time"],
       ["charge_point_state", "Ladepunkt-Status (Sensor)", "sensor.vestel_evc04_charge_point_state"],
       ["charging_state", "Lade-Status (Sensor)", "sensor.vestel_evc04_charging_state"],
       ["cable_state", "Kabel-Status (Sensor)", "sensor.vestel_evc04_cable_state"],
       ["number_of_phases", "Phasenanzahl (Sensor)", "sensor.vestel_evc04_number_of_phases"],
       ["firmware_version", "Firmware-Version (Sensor)", "sensor.vestel_evc04_firmware_version"],
       ["fault_code", "Fehlercode (Sensor)", "sensor.vestel_evc04_fault_code"],
-      ["alive", "Watchdog / Alive (Sensor)", "sensor.vestel_evc04_alive"],
-      ["evse_max_current", "EVSE Max-Strom (Sensor)", "sensor.vestel_evc04_evse_max_current"],
+      ["alive", "Lebenszeichen / Watchdog (Sensor)", "sensor.vestel_evc04_alive"],
+      ["evse_max_current", "Wallbox Max-Strom (Sensor)", "sensor.vestel_evc04_evse_max_current"],
       ["cable_max_current", "Kabel Max-Strom (Sensor)", "sensor.vestel_evc04_cable_max_current"],
       ["current_l1", "Strom L1 (Sensor)", "sensor.vestel_evc04_current_l1"],
       ["voltage_l1", "Spannung L1 (Sensor)", "sensor.vestel_evc04_voltage_l1"],
@@ -92,25 +92,25 @@ class VestelEvc04DashboardCardEditor extends HTMLElement {
       ["voltage_l3", "Spannung L3 (Sensor)", "sensor.vestel_evc04_voltage_l3"],
       ["power_l3", "Leistung L3 (Sensor)", "sensor.vestel_evc04_power_l3"],
       ["charging_current", "Ladestrom Reg. 5004 (Number)", "number.vestel_evc04_charging_current"],
-      ["failsafe_current", "Failsafe-Strom Reg. 2000 (Number)", "number.vestel_evc04_failsafe_current"],
-      ["failsafe_timeout", "Failsafe-Timeout Reg. 2002 (Number)", "number.vestel_evc04_failsafe_timeout"],
+      ["failsafe_current", "Ausfall-Strom Reg. 2000 (Number)", "number.vestel_evc04_failsafe_current"],
+      ["failsafe_timeout", "Ausfall-Zeitlimit Reg. 2002 (Number)", "number.vestel_evc04_failsafe_timeout"],
     ];
 
     const checkboxes = [
       ["show_flow", "Energiefluss (Netz/PV \u2192 EVC04 \u2192 Fahrzeug) anzeigen"],
-      ["show_kpis", "KPI-Kacheln (Session, Z\u00e4hler, Limits) anzeigen"],
+      ["show_kpis", "Kennzahlen (Sitzung, Z\u00e4hler, Grenzen) anzeigen"],
       ["show_phases", "Phasen-Karten (L1, L2, L3) anzeigen"],
       ["show_sparkline", "Live-Leistungsverlauf (Sparkline) anzeigen"],
-      ["show_controls", "Steuerung (Reg. 5004 Slider & Schnellwahl) anzeigen"],
+      ["show_controls", "Steuerung (Reg. 5004 Schieberegler & Schnellwahl) anzeigen"],
       ["show_failsafe_controls", "Failsafe-Regler (Reg. 2000 & 2002) anzeigen"],
     ];
 
     shadow.innerHTML = `
       <style>
         :host { display: block; color: var(--primary-text-color, #e2e8f0); font-family: var(--paper-font-body1_-_font-family, Inter, system-ui, sans-serif); }
-        .section { margin-bottom: 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.22); background: rgba(15,23,42,0.18); }
-        .sec-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; opacity: 0.9; }
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+        .section { margin-bottom: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.22); background: rgba(15,23,42,0.18); }
+        .sec-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; opacity: 0.9; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
         label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; opacity: 0.92; }
         input[type="text"], input[type="number"] {
           width: 100%; box-sizing: border-box; padding: 7px 10px; border-radius: 8px;
@@ -118,10 +118,11 @@ class VestelEvc04DashboardCardEditor extends HTMLElement {
           color: var(--primary-text-color, #f8fafc); font-size: 13px;
         }
         .check-row { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 13px; padding: 4px 0; cursor: pointer; }
-        .check-row input { width: 16px; height: 16px; accent-color: #10b981; }
+        .check-row input { width: 16px; height: 16px; accent-color: #10b981; flex-shrink: 0; }
         .hint { font-size: 11px; opacity: 0.72; margin-top: 6px; }
-        details summary { cursor: pointer; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
+        details summary { cursor: pointer; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
         details[open] summary { margin-bottom: 10px; }
+        @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
       </style>
 
       <div class="section">
@@ -143,7 +144,7 @@ class VestelEvc04DashboardCardEditor extends HTMLElement {
           .map(
             ([key, text]) => `
           <label class="check-row">
-            <input type="checkbox" data-check="${key}" ${c[key] !== false && c[key] !== undefined ? "checked" : ""} ${key === "show_failsafe_controls" && !c[key] ? "" : ""} />
+            <input type="checkbox" data-check="${key}" />
             <span>${text}</span>
           </label>`
           )
@@ -177,11 +178,12 @@ class VestelEvc04DashboardCardEditor extends HTMLElement {
       </datalist>
     `;
 
-    // Checkbox-Sync korrigieren für explizite false/true-Werte
     checkboxes.forEach(([key]) => {
       const cb = shadow.querySelector(`[data-check="${key}"]`);
       if (cb) {
-        cb.checked = key === "show_failsafe_controls" ? Boolean(c[key]) : c[key] !== false;
+        cb.checked = key === "show_failsafe_controls" || key === "show_sparkline"
+          ? Boolean(c[key])
+          : c[key] !== false;
         cb.addEventListener("change", () => this._updateField(key, cb.checked));
       }
     });
@@ -227,7 +229,7 @@ class VestelEvc04DashboardCard extends HTMLElement {
       show_flow: true,
       show_kpis: true,
       show_phases: true,
-      show_sparkline: true,
+      show_sparkline: false,
       show_controls: true,
       show_failsafe_controls: false,
       quick_currents: "6,10,13,16",
@@ -295,6 +297,42 @@ class VestelEvc04DashboardCard extends HTMLElement {
     return s ? s.state : fallback;
   }
 
+  _translateState(val) {
+    if (val === null || val === undefined || val === "") return "\u2014";
+    const raw = String(val).trim();
+    const map = {
+      available: "Verf\u00fcgbar",
+      preparing: "Vorbereiten",
+      charging: "Ladend",
+      suspended_evse: "Pausiert (Wallbox)",
+      suspended_ev: "Pausiert (Fahrzeug)",
+      finishing: "Beendet",
+      reserved: "Reserviert",
+      unavailable: "Nicht verf\u00fcgbar",
+      unknown: "Unbekannt",
+      faulted: "St\u00f6rung",
+      running: "Bereit",
+      idle: "Leerlauf",
+      cable_disconnected: "Kein Kabel",
+      cable_connected: "Kabel verbunden",
+      cable_locked: "Kabel verriegelt",
+      disconnected: "Getrennt",
+      connected: "Verbunden",
+      locked: "Verriegelt",
+      "not connected": "Nicht verbunden",
+      "cable connected": "Kabel verbunden",
+      "cable connected, locked": "Kabel verriegelt",
+      "no cable": "Kein Kabel",
+      "1 phase": "1P",
+      "3 phase": "3P",
+      "3 phases": "3P",
+      "1": "1P",
+      "3": "3P",
+    };
+    const key = raw.toLowerCase();
+    return map[key] || raw;
+  }
+
   _num(domain, key, suffixes, fallback = 0, scale = 1) {
     const raw = Number(this._state(domain, key, suffixes, NaN));
     return Number.isFinite(raw) ? raw * scale : fallback;
@@ -309,7 +347,7 @@ class VestelEvc04DashboardCard extends HTMLElement {
     });
   }
 
-  _formatNumberDe(val, decimals = 1) {
+  _fmtDe(val, decimals = 1) {
     return Number(val).toLocaleString("de-DE", {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
@@ -321,7 +359,7 @@ class VestelEvc04DashboardCard extends HTMLElement {
       return `<div class="muted">Sammle Live-Verlauf\u2026</div>`;
     }
     const w = 560;
-    const h = 60;
+    const h = 56;
     const maxV = Math.max(1000, ...this._history);
     const pts = this._history
       .map((v, i) => {
@@ -340,121 +378,155 @@ class VestelEvc04DashboardCard extends HTMLElement {
   _renderShell() {
     this.shadowRoot.innerHTML = `
       <style>
-        :host { display: block; }
+        :host { display: block; container-type: inline-size; }
         .card {
           background:
             radial-gradient(circle at 38% 0%, rgba(16,185,129,0.18), transparent 46%),
             linear-gradient(160deg, #111827 0%, #0b1120 100%);
           border: 1px solid rgba(148,163,184,0.16);
           border-radius: 22px;
-          padding: 18px;
+          padding: 16px;
           color: #f8fafc;
           font-family: var(--primary-font-family, Inter, system-ui, -apple-system, sans-serif);
+          box-sizing: border-box;
         }
-        .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
-        .h-left { display: flex; align-items: center; gap: 12px; }
+        .header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 14px;
+          flex-wrap: nowrap;
+        }
+        .h-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
         .icon-box {
-          width: 44px; height: 44px; border-radius: 14px;
+          width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
           background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.45);
           display: flex; align-items: center; justify-content: center;
           color: #34d399; font-size: 20px; font-weight: 700;
         }
-        .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .title { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+        .h-text { min-width: 0; }
+        .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; white-space: nowrap; }
+        .title { font-size: clamp(15px, 3.8cqi, 20px); font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
         .tag {
-          font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px;
-          background: rgba(148,163,184,0.16); color: #cbd5e1;
+          font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px;
+          background: rgba(148,163,184,0.16); color: #cbd5e1; white-space: nowrap; flex-shrink: 0;
         }
-        .sub { font-size: 12px; color: #94a3b8; margin-top: 3px; }
-        .h-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+        .sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .h-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
         .status-pill {
-          display: inline-flex; align-items: center; gap: 6px;
-          padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+          display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+          padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
           background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.5);
         }
-        .dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; display: inline-block; }
-        .alive { font-size: 11px; color: #6ee7b7; font-family: ui-monospace, monospace; }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; display: inline-block; flex-shrink: 0; }
+        .alive { font-size: 10.5px; color: #6ee7b7; font-family: ui-monospace, monospace; white-space: nowrap; }
 
         .flow-box {
-          display: grid; grid-template-columns: 1fr 24px 1.1fr 24px 1fr; align-items: center;
-          background: rgba(15,23,42,0.52); border: 1px solid rgba(148,163,184,0.14);
-          border-radius: 16px; padding: 16px 14px; margin-bottom: 14px;
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1.12fr) 18px minmax(0, 1fr);
+          align-items: center;
+          background: rgba(15,23,42,0.52);
+          border: 1px solid rgba(148,163,184,0.14);
+          border-radius: 16px;
+          padding: 14px 12px;
+          margin-bottom: 12px;
         }
         .flow-node {
-          text-align: center; padding: 12px 8px; border-radius: 14px;
+          text-align: center; padding: 10px 6px; border-radius: 13px; min-width: 0;
           background: rgba(15,23,42,0.75); border: 1px solid rgba(148,163,184,0.22);
         }
         .flow-node.net { border-color: rgba(56,189,248,0.45); }
-        .flow-node.evse { border-color: rgba(16,185,129,0.6); box-shadow: 0 0 22px rgba(16,185,129,0.12); }
+        .flow-node.evse { border-color: rgba(16,185,129,0.6); box-shadow: 0 0 20px rgba(16,185,129,0.12); }
         .flow-node.car { border-color: rgba(167,139,250,0.45); }
-        .f-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+        .f-lbl { font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 3px; white-space: nowrap; }
         .flow-node.net .f-lbl { color: #38bdf8; }
         .flow-node.evse .f-lbl { color: #34d399; }
         .flow-node.car .f-lbl { color: #a78bfa; }
-        .f-val { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
-        .f-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; font-family: ui-monospace, monospace; }
+        .f-val { font-size: clamp(13px, 3.6cqi, 18px); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .f-sub { font-size: 10.5px; color: #94a3b8; margin-top: 2px; font-family: ui-monospace, monospace; white-space: nowrap; }
         .flow-line { height: 2px; background: rgba(148,163,184,0.35); border-radius: 2px; }
 
-        .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+        .kpis {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 10px;
+          margin-bottom: 12px;
+        }
         .kpi {
           background: rgba(15,23,42,0.65); border: 1px solid rgba(148,163,184,0.14);
-          border-radius: 16px; padding: 12px 14px;
+          border-radius: 15px; padding: 11px 12px; min-width: 0;
         }
-        .k-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #94a3b8; }
-        .k-val { font-size: 20px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+        .k-lbl { font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .k-val { font-size: clamp(14px, 3.6cqi, 19px); font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .k-val.green { color: #34d399; }
         .k-val.blue { color: #38bdf8; }
-        .k-sub { font-size: 11px; color: #64748b; margin-top: 3px; font-family: ui-monospace, monospace; }
+        .k-sub { font-size: 10.5px; color: #64748b; margin-top: 2px; font-family: ui-monospace, monospace; white-space: nowrap; }
 
-        .phases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+        .phases {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 10px;
+          margin-bottom: 12px;
+        }
         .phase {
           background: rgba(15,23,42,0.65); border: 1px solid rgba(148,163,184,0.14);
-          border-radius: 16px; padding: 12px 14px;
+          border-radius: 15px; padding: 10px 12px; min-width: 0;
         }
-        .p-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+        .p-top { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; margin-bottom: 5px; white-space: nowrap; gap: 4px; }
         .p-w { color: #34d399; font-family: ui-monospace, monospace; }
-        .p-mid { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-        .p-a { font-size: 16px; font-weight: 800; font-family: ui-monospace, monospace; }
-        .p-v { font-size: 12px; color: #94a3b8; font-family: ui-monospace, monospace; }
+        .p-mid { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; white-space: nowrap; gap: 4px; }
+        .p-a { font-size: clamp(13px, 3.2cqi, 16px); font-weight: 800; font-family: ui-monospace, monospace; }
+        .p-v { font-size: 11px; color: #94a3b8; font-family: ui-monospace, monospace; }
         .bar-bg { height: 5px; border-radius: 999px; background: rgba(148,163,184,0.18); overflow: hidden; }
         .bar-fill { height: 100%; border-radius: 999px; background: #10b981; transition: width 0.3s ease; }
 
         .spark-box {
           background: rgba(15,23,42,0.65); border: 1px solid rgba(148,163,184,0.14);
-          border-radius: 16px; padding: 10px 14px; margin-bottom: 14px;
+          border-radius: 15px; padding: 10px 12px; margin-bottom: 12px;
         }
-        .spark { width: 100%; height: 60px; display: block; }
+        .spark { width: 100%; height: 56px; display: block; }
 
         .ctrl-box {
           background: rgba(15,23,42,0.68); border: 1px solid rgba(148,163,184,0.16);
-          border-radius: 16px; padding: 14px;
+          border-radius: 15px; padding: 13px;
         }
-        .ctrl-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .ctrl-title { font-size: 14px; font-weight: 800; }
-        .ctrl-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; font-family: ui-monospace, monospace; }
+        .ctrl-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: nowrap; }
+        .ctrl-title { font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+        .ctrl-sub { font-size: 10.5px; color: #94a3b8; margin-top: 2px; font-family: ui-monospace, monospace; white-space: nowrap; }
         .badge {
-          padding: 6px 12px; border-radius: 10px; font-size: 16px; font-weight: 800;
+          padding: 5px 11px; border-radius: 10px; font-size: 15px; font-weight: 800; flex-shrink: 0; white-space: nowrap;
           color: #34d399; background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.45);
           font-family: ui-monospace, monospace;
         }
-        input[type="range"] { width: 100%; accent-color: #10b981; margin: 8px 0 12px; cursor: pointer; }
-        .btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 8px; }
+        input[type="range"] { width: 100%; accent-color: #10b981; margin: 8px 0 11px; cursor: pointer; }
+        .btns {
+          display: grid;
+          grid-template-columns: repeat(var(--btn-count, 5), minmax(0, 1fr));
+          gap: 7px;
+        }
         .qbtn {
-          padding: 8px 6px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.22);
-          background: rgba(30,41,59,0.85); color: #f8fafc; font-weight: 700; font-size: 12px; cursor: pointer;
+          padding: 7px 4px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.22);
+          background: rgba(30,41,59,0.85); color: #f8fafc; font-weight: 700; font-size: 11.5px;
+          cursor: pointer; white-space: nowrap;
         }
         .qbtn:hover { border-color: #10b981; }
         .qbtn.pause { background: rgba(127,29,29,0.45); border-color: rgba(248,113,113,0.45); color: #fecaca; }
-        .fs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(148,163,184,0.14); }
+        .fs-grid {
+          display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+          margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(148,163,184,0.14);
+        }
         .fs-btn {
           width: 100%; padding: 6px 10px; border-radius: 8px; border: 0; cursor: pointer;
-          background: #22d3ee; color: #06101c; font-weight: 700; font-size: 12px;
+          background: #22d3ee; color: #06101c; font-weight: 700; font-size: 12px; white-space: nowrap;
         }
         .muted { color: #94a3b8; font-size: 12px; }
-        @media (max-width: 520px) {
-          .kpis, .phases { grid-template-columns: 1fr; }
-          .flow-box { grid-template-columns: 1fr; gap: 8px; }
+
+        @container (max-width: 340px) {
+          .header { flex-wrap: wrap; }
+          .flow-box { grid-template-columns: 1fr; gap: 6px; }
           .flow-line { display: none; }
+          .kpis, .phases, .fs-grid { grid-template-columns: 1fr; }
         }
       </style>
       <div class="card" id="root"></div>
@@ -473,10 +545,12 @@ class VestelEvc04DashboardCard extends HTMLElement {
 
     const meter = this._num("sensor", "meter_reading", "meter_reading", 0, c.meter_scale);
     const sessionWh = this._num("sensor", "session_energy", "session_energy", 0, 1);
-    const cpState = this._state("sensor", "charge_point_state", "charge_point_state");
-    const chState = this._state("sensor", "charging_state", "charging_state");
-    const cableState = this._state("sensor", "cable_state", "cable_state");
-    const phasesTxt = this._state("sensor", "number_of_phases", "number_of_phases", "3P");
+    const cpStateRaw = this._state("sensor", "charge_point_state", "charge_point_state");
+    const chStateRaw = this._state("sensor", "charging_state", "charging_state");
+    const cableState = this._translateState(this._state("sensor", "cable_state", "cable_state"));
+    const phasesTxt = this._translateState(this._state("sensor", "number_of_phases", "number_of_phases", "3P"));
+    const chState = this._translateState(chStateRaw);
+    const cpState = this._translateState(cpStateRaw);
     const fw = this._state("sensor", "firmware_version", "firmware_version", "");
     const fault = this._state("sensor", "fault_code", "fault_code", "0");
     const alive = this._state("sensor", "alive", "alive", "");
@@ -510,22 +584,25 @@ class VestelEvc04DashboardCard extends HTMLElement {
       .filter((n) => Number.isFinite(n) && n > 0 && n <= c.max_current_a);
 
     const maxPhaseA = Math.max(1, c.max_current_a);
+    const btnCount = quickList.length + 1;
+    const meterScaleLbl = String(c.meter_scale).replace(".", ",");
+    const statusLabel = cpState !== "\u2014" && cpState !== chState ? `${chState} (${cpState})` : chState;
 
     root.innerHTML = `
       <div class="header">
         <div class="h-left">
           <div class="icon-box">\u26a1</div>
-          <div>
+          <div class="h-text">
             <div class="title-row">
               <span class="title">${c.title}</span>
-              <span class="tag">${phasesTxt} \u00b7 ${(powerW / 1000).toFixed(0)} kW</span>
+              <span class="tag">${phasesTxt} \u00b7 ${this._fmtDe(powerW / 1000, 0)} kW</span>
             </div>
-            <div class="sub">${cableState}${fw ? ` \u00b7 FW ${fw}` : ""}</div>
+            <div class="sub">${cableState}${fw && fw !== "\u2014" ? ` \u00b7 FW ${fw}` : ""}</div>
           </div>
         </div>
         <div class="h-right">
-          <div class="status-pill"><span class="dot"></span>${chState} (${cpState})</div>
-          ${alive ? `<div class="alive">\u25cf Reg 6000 Alive: #${alive}</div>` : ""}
+          <div class="status-pill"><span class="dot"></span>${statusLabel}</div>
+          ${alive && alive !== "\u2014" ? `<div class="alive">\u25cf Reg. 6000 aktiv: #${alive}</div>` : ""}
         </div>
       </div>
 
@@ -534,18 +611,18 @@ class VestelEvc04DashboardCard extends HTMLElement {
           <div class="flow-node net">
             <div class="f-lbl">Netz / PV</div>
             <div class="f-val">${l1[1].toFixed(0)} V</div>
-            <div class="f-sub">Fault: ${fault}</div>
+            <div class="f-sub">Fehler: ${fault}</div>
           </div>
           <div class="flow-line"></div>
           <div class="flow-node evse">
             <div class="f-lbl">EVC04</div>
-            <div class="f-val">${(powerW / 1000).toFixed(2)} kW</div>
+            <div class="f-val">${this._fmtDe(powerW / 1000, 2)} kW</div>
             <div class="f-sub">${powerW.toFixed(0)} W</div>
           </div>
           <div class="flow-line"></div>
           <div class="flow-node car">
             <div class="f-lbl">Fahrzeug</div>
-            <div class="f-val">${(sessionWh / 1000).toFixed(1)} kWh</div>
+            <div class="f-val">${this._fmtDe(sessionWh / 1000, 1)} kWh</div>
             <div class="f-sub">${this._state("sensor", "session_start_time", "session_start_time")}</div>
           </div>
         </div>` : ""}
@@ -553,19 +630,19 @@ class VestelEvc04DashboardCard extends HTMLElement {
       ${c.show_kpis !== false ? `
         <div class="kpis">
           <div class="kpi">
-            <div class="k-lbl">Session</div>
-            <div class="k-val">${(sessionWh / 1000).toFixed(2)} kWh</div>
+            <div class="k-lbl">Sitzung</div>
+            <div class="k-val">${this._fmtDe(sessionWh / 1000, 2)} kWh</div>
             <div class="k-sub">${sessionWh.toFixed(0)} Wh</div>
           </div>
           <div class="kpi">
-            <div class="k-lbl">Z\u00e4hler (\u00d7${c.meter_scale})</div>
-            <div class="k-val green">${this._formatNumberDe(meter, 1)} kWh</div>
-            <div class="k-sub">Reg 1036</div>
+            <div class="k-lbl">Z\u00e4hler (\u00d7${meterScaleLbl})</div>
+            <div class="k-val green">${this._fmtDe(meter, 1)} kWh</div>
+            <div class="k-sub">Reg. 1036</div>
           </div>
           <div class="kpi">
-            <div class="k-lbl">Limits</div>
+            <div class="k-lbl">Grenzen</div>
             <div class="k-val blue">${evseMax} / ${cableMax} A</div>
-            <div class="k-sub">EVSE \u00b7 Kabel</div>
+            <div class="k-sub">Wallbox \u00b7 Kabel</div>
           </div>
         </div>` : ""}
 
@@ -574,12 +651,12 @@ class VestelEvc04DashboardCard extends HTMLElement {
           ${[["L1", l1], ["L2", l2], ["L3", l3]].map(([lbl, [i, v, w]]) => `
             <div class="phase">
               <div class="p-top"><span>${lbl}</span><span class="p-w">${w.toFixed(0)} W</span></div>
-              <div class="p-mid"><span class="p-a">${i.toFixed(1)} A</span><span class="p-v">${v.toFixed(0)} V</span></div>
+              <div class="p-mid"><span class="p-a">${this._fmtDe(i, 1)} A</span><span class="p-v">${v.toFixed(0)} V</span></div>
               <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, (i / maxPhaseA) * 100).toFixed(1)}%"></div></div>
             </div>`).join("")}
         </div>` : ""}
 
-      ${c.show_sparkline !== false ? `
+      ${c.show_sparkline ? `
         <div class="spark-box">
           <div class="k-lbl" style="margin-bottom:6px;">Live-Leistungsverlauf</div>
           ${this._sparklineSvg()}
@@ -590,12 +667,12 @@ class VestelEvc04DashboardCard extends HTMLElement {
           <div class="ctrl-head">
             <div>
               <div class="ctrl-title">Ladestrom-Sollwert (Reg. 5004)</div>
-              <div class="ctrl-sub">Failsafe: ${safeA} A \u00b7 Timeout: ${safeT} s</div>
+              <div class="ctrl-sub">Ausfall: ${safeA} A \u00b7 Zeitlimit: ${safeT} s</div>
             </div>
             <div class="badge" id="v_cur">${curA} A</div>
           </div>
           <input type="range" min="0" max="${c.max_current_a}" step="1" value="${curA}" id="s_cur" />
-          <div class="btns">
+          <div class="btns" style="--btn-count:${btnCount}">
             ${quickList.map((a) => `<button class="qbtn" data-amp="${a}">${a} A</button>`).join("")}
             <button class="qbtn pause" data-amp="0">Pause</button>
           </div>
@@ -603,20 +680,19 @@ class VestelEvc04DashboardCard extends HTMLElement {
           ${c.show_failsafe_controls ? `
             <div class="fs-grid">
               <div>
-                <div class="ctrl-sub">Failsafe-Strom (Reg. 2000): <strong id="v_safe">${safeA} A</strong></div>
+                <div class="ctrl-sub">Ausfall-Strom (Reg. 2000): <strong id="v_safe">${safeA} A</strong></div>
                 <input type="range" min="0" max="${c.max_current_a}" step="1" value="${safeA}" id="s_safe" />
-                <button class="fs-btn" id="b_safe">Failsafe-Strom setzen</button>
+                <button class="fs-btn" id="b_safe">Strom setzen</button>
               </div>
               <div>
-                <div class="ctrl-sub">Failsafe-Timeout (Reg. 2002): <strong id="v_tout">${safeT} s</strong></div>
+                <div class="ctrl-sub">Zeitlimit (Reg. 2002): <strong id="v_tout">${safeT} s</strong></div>
                 <input type="range" min="6" max="600" step="1" value="${safeT}" id="s_tout" />
-                <button class="fs-btn" id="b_tout">Timeout setzen</button>
+                <button class="fs-btn" id="b_tout">Zeitlimit setzen</button>
               </div>
             </div>` : ""}
         </div>` : ""}
     `;
 
-    // Bind main slider
     const sCur = shadow.getElementById("s_cur");
     const vCur = shadow.getElementById("v_cur");
     if (sCur && vCur) {
@@ -630,7 +706,6 @@ class VestelEvc04DashboardCard extends HTMLElement {
       });
     }
 
-    // Bind quick buttons
     shadow.querySelectorAll(".qbtn").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const amp = Number(btn.getAttribute("data-amp"));
@@ -642,7 +717,6 @@ class VestelEvc04DashboardCard extends HTMLElement {
       });
     });
 
-    // Bind optional failsafe controls
     const bindFs = (sId, lId, bId, key, unit) => {
       const s = shadow.getElementById(sId);
       const l = shadow.getElementById(lId);
@@ -675,7 +749,7 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some((c) => c.type === "vestel-evc04-dashboard-card")) {
   window.customCards.push({
     type: "vestel-evc04-dashboard-card",
-    name: "Vestel EVC04 Live JS Dashboard",
-    description: "Glassmorphic Lovelace card with visual editor, energy flow, KPIs, phases and live controls.",
+    name: "Vestel EVC04 Live-Dashboard",
+    description: "Lovelace-Karte mit visuellem Editor, Energiefluss, Kennzahlen, Phasen und Ladestrom-Steuerung.",
   });
 }

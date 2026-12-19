@@ -25,7 +25,7 @@ from .coordinator import VestelEVC04Coordinator
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.NUMBER]
-WIDGET_VERSION = "1.2.0"
+WIDGET_VERSION = "1.2.1"
 WIDGET_URL_PATH = f"/{DOMAIN}/vestel-evc04-card.js"
 WIDGET_FILE_PATH = Path(__file__).parent / "www" / "vestel-evc04-card.js"
 

@@ -3,6 +3,14 @@
 Alle wesentlichen Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) und folgt [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-19
+
+### Geändert
+- Vollständige Lokalisierung auf Deutsch: alle UI-Texte (`Sitzung`, `Grenzen`, `Wallbox`, `Fehler`, `Ausfall`, `Zeitlimit`), deutsches Zahlenformat mit Komma (`de-DE`) sowie automatische Übersetzung von Statuswerten (`Charging` → `Ladend`, `Available` → `Verfügbar`, `Cable Connected` → `Kabel verbunden` usw.).
+- Layout-Optimierung gegen vorzeitiges Umbrechen: CSS-Container-Queries (`@container`), `white-space: nowrap`, skalierbare Schriftgrößen (`clamp()`), feste 3er-Spalten für Energiefluss, Kennzahlen und Phasen sowie eine 5er-Zeile für die Schnellwahltasten (`6 A`, `10 A`, `13 A`, `16 A`, `Pause`).
+- Sparkline standardmäßig ausgeblendet (im Editor weiterhin aktivierbar), damit das Layout kompakter und näher an der Vorlage bleibt.
+- `manifest.json`, `__init__.py` und `CHANGELOG.md` auf Version `1.2.1` angehoben (`WIDGET_VERSION = "1.2.1"`).
+
 ## [1.2.0] - 2026-12-19
 
 ### Hinzugefügt
