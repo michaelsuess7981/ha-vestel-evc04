@@ -1,4 +1,240 @@
+class VestelEvc04DashboardCardEditor extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._hass = null;
+    this._config = {};
+    this._rendered = false;
+  }
+
+  setConfig(config) {
+    this._config = {
+      title: "Vestel EVC04",
+      prefix: "vestel_evc04",
+      max_power_w: 22000,
+      max_current_a: 32,
+      meter_scale: 1,
+      current_unit_scale: 0.001,
+      show_flow: true,
+      show_kpis: true,
+      show_phases: true,
+      show_sparkline: true,
+      show_controls: true,
+      show_failsafe_controls: false,
+      quick_currents: "6,10,13,16",
+      entities: {},
+      ...config,
+    };
+    this._render();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    if (!this._rendered) {
+      this._render();
+    }
+  }
+
+  _emitConfig(newConfig) {
+    this._config = newConfig;
+    this.dispatchEvent(
+      new CustomEvent("config-changed", {
+        detail: { config: newConfig },
+        bubbles: true,
+        composed: true,
+      })
+    );
+  }
+
+  _updateField(key, value) {
+    const next = { ...this._config, [key]: value };
+    this._emitConfig(next);
+  }
+
+  _updateEntity(key, value) {
+    const entities = { ...(this._config.entities || {}) };
+    if (value && value.trim()) {
+      entities[key] = value.trim();
+    } else {
+      delete entities[key];
+    }
+    this._emitConfig({ ...this._config, entities });
+  }
+
+  _render() {
+    this._rendered = true;
+    const c = this._config;
+    const e = c.entities || {};
+    const shadow = this.shadowRoot;
+
+    const entityFields = [
+      ["power_total", "Wirkleistung gesamt (Sensor)", "sensor.vestel_evc04_active_power_total"],
+      ["meter_reading", "Z\u00e4hlerstand (Sensor)", "sensor.vestel_evc04_meter_reading"],
+      ["session_energy", "Session-Energie (Sensor)", "sensor.vestel_evc04_session_energy"],
+      ["session_start_time", "Session-Startzeit (Sensor)", "sensor.vestel_evc04_session_start_time"],
+      ["session_end_time", "Session-Endzeit (Sensor)", "sensor.vestel_evc04_session_end_time"],
+      ["charge_point_state", "Ladepunkt-Status (Sensor)", "sensor.vestel_evc04_charge_point_state"],
+      ["charging_state", "Lade-Status (Sensor)", "sensor.vestel_evc04_charging_state"],
+      ["cable_state", "Kabel-Status (Sensor)", "sensor.vestel_evc04_cable_state"],
+      ["number_of_phases", "Phasenanzahl (Sensor)", "sensor.vestel_evc04_number_of_phases"],
+      ["firmware_version", "Firmware-Version (Sensor)", "sensor.vestel_evc04_firmware_version"],
+      ["fault_code", "Fehlercode (Sensor)", "sensor.vestel_evc04_fault_code"],
+      ["alive", "Watchdog / Alive (Sensor)", "sensor.vestel_evc04_alive"],
+      ["evse_max_current", "EVSE Max-Strom (Sensor)", "sensor.vestel_evc04_evse_max_current"],
+      ["cable_max_current", "Kabel Max-Strom (Sensor)", "sensor.vestel_evc04_cable_max_current"],
+      ["current_l1", "Strom L1 (Sensor)", "sensor.vestel_evc04_current_l1"],
+      ["voltage_l1", "Spannung L1 (Sensor)", "sensor.vestel_evc04_voltage_l1"],
+      ["power_l1", "Leistung L1 (Sensor)", "sensor.vestel_evc04_power_l1"],
+      ["current_l2", "Strom L2 (Sensor)", "sensor.vestel_evc04_current_l2"],
+      ["voltage_l2", "Spannung L2 (Sensor)", "sensor.vestel_evc04_voltage_l2"],
+      ["power_l2", "Leistung L2 (Sensor)", "sensor.vestel_evc04_power_l2"],
+      ["current_l3", "Strom L3 (Sensor)", "sensor.vestel_evc04_current_l3"],
+      ["voltage_l3", "Spannung L3 (Sensor)", "sensor.vestel_evc04_voltage_l3"],
+      ["power_l3", "Leistung L3 (Sensor)", "sensor.vestel_evc04_power_l3"],
+      ["charging_current", "Ladestrom Reg. 5004 (Number)", "number.vestel_evc04_charging_current"],
+      ["failsafe_current", "Failsafe-Strom Reg. 2000 (Number)", "number.vestel_evc04_failsafe_current"],
+      ["failsafe_timeout", "Failsafe-Timeout Reg. 2002 (Number)", "number.vestel_evc04_failsafe_timeout"],
+    ];
+
+    const checkboxes = [
+      ["show_flow", "Energiefluss (Netz/PV \u2192 EVC04 \u2192 Fahrzeug) anzeigen"],
+      ["show_kpis", "KPI-Kacheln (Session, Z\u00e4hler, Limits) anzeigen"],
+      ["show_phases", "Phasen-Karten (L1, L2, L3) anzeigen"],
+      ["show_sparkline", "Live-Leistungsverlauf (Sparkline) anzeigen"],
+      ["show_controls", "Steuerung (Reg. 5004 Slider & Schnellwahl) anzeigen"],
+      ["show_failsafe_controls", "Failsafe-Regler (Reg. 2000 & 2002) anzeigen"],
+    ];
+
+    shadow.innerHTML = `
+      <style>
+        :host { display: block; color: var(--primary-text-color, #e2e8f0); font-family: var(--paper-font-body1_-_font-family, Inter, system-ui, sans-serif); }
+        .section { margin-bottom: 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.22); background: rgba(15,23,42,0.18); }
+        .sec-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; opacity: 0.9; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+        label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; opacity: 0.92; }
+        input[type="text"], input[type="number"] {
+          width: 100%; box-sizing: border-box; padding: 7px 10px; border-radius: 8px;
+          border: 1px solid rgba(148,163,184,0.35); background: rgba(15,23,42,0.35);
+          color: var(--primary-text-color, #f8fafc); font-size: 13px;
+        }
+        .check-row { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 13px; padding: 4px 0; cursor: pointer; }
+        .check-row input { width: 16px; height: 16px; accent-color: #10b981; }
+        .hint { font-size: 11px; opacity: 0.72; margin-top: 6px; }
+        details summary { cursor: pointer; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
+        details[open] summary { margin-bottom: 10px; }
+      </style>
+
+      <div class="section">
+        <div class="sec-title">Allgemein &amp; Skalierung</div>
+        <div class="grid-2">
+          <label>Titel<input type="text" data-field="title" value="${this._esc(c.title)}" /></label>
+          <label>Entit\u00e4ten-Pr\u00e4fix<input type="text" data-field="prefix" value="${this._esc(c.prefix)}" placeholder="vestel_evc04" /></label>
+          <label>Max. Leistung (W)<input type="number" data-field="max_power_w" data-type="num" value="${c.max_power_w}" min="1000" step="1000" /></label>
+          <label>Max. Strom (A)<input type="number" data-field="max_current_a" data-type="num" value="${c.max_current_a}" min="6" max="63" step="1" /></label>
+          <label>Z\u00e4hler-Skalierung (meter_scale)<input type="number" data-field="meter_scale" data-type="num" value="${c.meter_scale}" step="0.1" /></label>
+          <label>Strom-Skalierung (current_unit_scale)<input type="number" data-field="current_unit_scale" data-type="num" value="${c.current_unit_scale}" step="0.001" /></label>
+          <label>Schnellwahl-Str\u00f6me (kommagetrennt)<input type="text" data-field="quick_currents" value="${this._esc(c.quick_currents)}" placeholder="6,10,13,16" /></label>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-title">Funktionen &amp; Bereiche</div>
+        ${checkboxes
+          .map(
+            ([key, text]) => `
+          <label class="check-row">
+            <input type="checkbox" data-check="${key}" ${c[key] !== false && c[key] !== undefined ? "checked" : ""} ${key === "show_failsafe_controls" && !c[key] ? "" : ""} />
+            <span>${text}</span>
+          </label>`
+          )
+          .join("")}
+      </div>
+
+      <details class="section">
+        <summary>Entit\u00e4ten individuell \u00fcberschreiben (optional)</summary>
+        <div class="hint" style="margin-bottom:10px;">
+          Leer lassen, um Entit\u00e4ten automatisch \u00fcber das Pr\u00e4fix <code>${this._esc(c.prefix)}</code> zu erkennen.
+        </div>
+        <div class="grid-2">
+          ${entityFields
+            .map(
+              ([key, label, placeholder]) => `
+            <label>
+              ${label}
+              <input type="text" data-entity="${key}" value="${this._esc(e[key] || "")}" placeholder="${placeholder}" list="ha-entities-list" />
+            </label>`
+            )
+            .join("")}
+        </div>
+      </details>
+
+      <datalist id="ha-entities-list">
+        ${Object.keys(this._hass?.states || {})
+          .filter((k) => k.startsWith("sensor.") || k.startsWith("number."))
+          .sort()
+          .map((k) => `<option value="${k}"></option>`)
+          .join("")}
+      </datalist>
+    `;
+
+    // Checkbox-Sync korrigieren für explizite false/true-Werte
+    checkboxes.forEach(([key]) => {
+      const cb = shadow.querySelector(`[data-check="${key}"]`);
+      if (cb) {
+        cb.checked = key === "show_failsafe_controls" ? Boolean(c[key]) : c[key] !== false;
+        cb.addEventListener("change", () => this._updateField(key, cb.checked));
+      }
+    });
+
+    shadow.querySelectorAll("[data-field]").forEach((el) => {
+      el.addEventListener("change", () => {
+        const key = el.getAttribute("data-field");
+        const val = el.getAttribute("data-type") === "num" ? Number(el.value) : el.value;
+        this._updateField(key, val);
+      });
+    });
+
+    shadow.querySelectorAll("[data-entity]").forEach((el) => {
+      el.addEventListener("change", () => {
+        const key = el.getAttribute("data-entity");
+        this._updateEntity(key, el.value);
+      });
+    });
+  }
+
+  _esc(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+}
+
 class VestelEvc04DashboardCard extends HTMLElement {
+  static getConfigElement() {
+    return document.createElement("vestel-evc04-dashboard-card-editor");
+  }
+
+  static getStubConfig() {
+    return {
+      title: "Vestel EVC04",
+      prefix: "vestel_evc04",
+      max_power_w: 22000,
+      max_current_a: 32,
+      meter_scale: 1,
+      current_unit_scale: 0.001,
+      show_flow: true,
+      show_kpis: true,
+      show_phases: true,
+      show_sparkline: true,
+      show_controls: true,
+      show_failsafe_controls: false,
+      quick_currents: "6,10,13,16",
+      entities: {},
+    };
+  }
+
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
@@ -11,13 +247,9 @@ class VestelEvc04DashboardCard extends HTMLElement {
 
   setConfig(config) {
     this._config = {
-      title: config?.title || "Vestel EVC04 Wallbox",
-      prefix: config?.prefix || "vestel_evc04",
-      maxPowerW: config?.max_power_w || 22000,
-      maxCurrentA: config?.max_current_a || 32,
-      meterScale: config?.meter_scale ?? 1,
-      currentUnitScale: config?.current_unit_scale ?? 0.001,
+      ...VestelEvc04DashboardCard.getStubConfig(),
       ...config,
+      entities: { ...(config?.entities || {}) },
     };
     if (this._hass) {
       this._update();
@@ -33,9 +265,13 @@ class VestelEvc04DashboardCard extends HTMLElement {
     this._update();
   }
 
-  _findEntity(domain, suffixes) {
+  _findEntity(domain, key, suffixes) {
     if (!this._hass) return null;
-    const prefix = this._config.prefix;
+    const override = this._config.entities?.[key];
+    if (override && this._hass.states[override]) {
+      return override;
+    }
+    const prefix = this._config.prefix || "vestel_evc04";
     const list = Array.isArray(suffixes) ? suffixes : [suffixes];
     const keys = Object.keys(this._hass.states);
 
@@ -52,20 +288,20 @@ class VestelEvc04DashboardCard extends HTMLElement {
     return null;
   }
 
-  _state(domain, suffixes, fallback = "\u2014") {
-    const eid = this._findEntity(domain, suffixes);
+  _state(domain, key, suffixes, fallback = "\u2014") {
+    const eid = this._findEntity(domain, key, suffixes);
     if (!eid) return fallback;
     const s = this._hass.states[eid];
     return s ? s.state : fallback;
   }
 
-  _num(domain, suffixes, fallback = 0, scale = 1) {
-    const raw = Number(this._state(domain, suffixes, NaN));
+  _num(domain, key, suffixes, fallback = 0, scale = 1) {
+    const raw = Number(this._state(domain, key, suffixes, NaN));
     return Number.isFinite(raw) ? raw * scale : fallback;
   }
 
-  async _setNumber(suffixes, value) {
-    const eid = this._findEntity("number", suffixes);
+  async _setNumber(key, suffixes, value) {
+    const eid = this._findEntity("number", key, suffixes);
     if (!eid || !this._hass) return;
     await this._hass.callService("number", "set_value", {
       entity_id: eid,
@@ -73,25 +309,11 @@ class VestelEvc04DashboardCard extends HTMLElement {
     });
   }
 
-  _gaugeSvg(value, max, label, unit, color) {
-    const pct = Math.max(0, Math.min(1, max > 0 ? value / max : 0));
-    const r = 54;
-    const circ = 2 * Math.PI * r;
-    const arc = circ * 0.75;
-    const dash = arc * pct;
-    return `
-      <svg viewBox="0 0 140 120" class="gauge">
-        <circle cx="70" cy="68" r="${r}" fill="none" stroke="rgba(148,163,184,0.18)"
-          stroke-width="11" stroke-dasharray="${arc} ${circ}" stroke-linecap="round"
-          transform="rotate(135 70 68)" />
-        <circle cx="70" cy="68" r="${r}" fill="none" stroke="${color}"
-          stroke-width="11" stroke-dasharray="${dash} ${circ}" stroke-linecap="round"
-          transform="rotate(135 70 68)" style="transition:stroke-dasharray .35s ease" />
-        <text x="70" y="64" text-anchor="middle" class="g-val">${Number.isInteger(value) ? value : value.toFixed(1)}</text>
-        <text x="70" y="83" text-anchor="middle" class="g-unit">${unit}</text>
-        <text x="70" y="112" text-anchor="middle" class="g-label">${label}</text>
-      </svg>
-    `;
+  _formatNumberDe(val, decimals = 1) {
+    return Number(val).toLocaleString("de-DE", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
   }
 
   _sparklineSvg() {
@@ -99,18 +321,18 @@ class VestelEvc04DashboardCard extends HTMLElement {
       return `<div class="muted">Sammle Live-Verlauf\u2026</div>`;
     }
     const w = 560;
-    const h = 76;
+    const h = 60;
     const maxV = Math.max(1000, ...this._history);
     const pts = this._history
       .map((v, i) => {
         const x = (i / (this._history.length - 1)) * w;
-        const y = h - (v / maxV) * (h - 12) - 6;
+        const y = h - (v / maxV) * (h - 10) - 5;
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       })
       .join(" ");
     return `
       <svg viewBox="0 0 ${w} ${h}" class="spark">
-        <polyline fill="none" stroke="#22d3ee" stroke-width="2.5" points="${pts}" />
+        <polyline fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
       </svg>
     `;
   }
@@ -120,47 +342,120 @@ class VestelEvc04DashboardCard extends HTMLElement {
       <style>
         :host { display: block; }
         .card {
-          background: linear-gradient(145deg, rgba(17,25,42,0.92), rgba(10,15,27,0.96)),
-                      radial-gradient(circle at 12% 10%, rgba(34,211,238,0.16), transparent 55%);
-          backdrop-filter: blur(18px);
-          border: 1px solid rgba(148,163,184,0.2);
-          border-radius: 24px;
-          padding: 20px;
+          background:
+            radial-gradient(circle at 38% 0%, rgba(16,185,129,0.18), transparent 46%),
+            linear-gradient(160deg, #111827 0%, #0b1120 100%);
+          border: 1px solid rgba(148,163,184,0.16);
+          border-radius: 22px;
+          padding: 18px;
           color: #f8fafc;
           font-family: var(--primary-font-family, Inter, system-ui, -apple-system, sans-serif);
         }
-        .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
-        .title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-        .pills { display: flex; flex-wrap: wrap; gap: 8px; }
-        .pill {
-          padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
-          background: rgba(52,211,153,0.14); color: #34d399; border: 1px solid rgba(52,211,153,0.35);
+        .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+        .h-left { display: flex; align-items: center; gap: 12px; }
+        .icon-box {
+          width: 44px; height: 44px; border-radius: 14px;
+          background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.45);
+          display: flex; align-items: center; justify-content: center;
+          color: #34d399; font-size: 20px; font-weight: 700;
         }
-        .pill.alt { background: rgba(34,211,238,0.14); color: #22d3ee; border-color: rgba(34,211,238,0.35); }
-        .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
-        .kpi { background: rgba(15,23,42,0.68); border: 1px solid rgba(148,163,184,0.14); border-radius: 16px; padding: 14px; }
-        .kpi-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; }
-        .kpi-val { font-size: 24px; font-weight: 700; margin-top: 4px; color: #f8fafc; font-variant-numeric: tabular-nums; }
-        .gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
-        .gauge-box { background: rgba(15,23,42,0.68); border: 1px solid rgba(148,163,184,0.14); border-radius: 16px; padding: 8px; }
-        .gauge { width: 100%; height: auto; }
-        .g-val { fill: #f8fafc; font-size: 20px; font-weight: 700; }
-        .g-unit { fill: #94a3b8; font-size: 11px; }
-        .g-label { fill: #cbd5e1; font-size: 11px; font-weight: 600; }
-        .spark-box { background: rgba(15,23,42,0.68); border: 1px solid rgba(148,163,184,0.14); border-radius: 16px; padding: 12px 14px; margin-bottom: 16px; }
-        .spark { width: 100%; height: 76px; }
-        .phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
-        .phase { background: rgba(15,23,42,0.68); border: 1px solid rgba(148,163,184,0.14); border-radius: 16px; padding: 12px 14px; }
-        .row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 1px solid rgba(148,163,184,0.12); }
-        .row:last-child { border-bottom: 0; }
-        .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-        .ctrl { background: rgba(15,23,42,0.68); border: 1px solid rgba(148,163,184,0.14); border-radius: 16px; padding: 12px 14px; }
-        .ctrl input[type="range"] { width: 100%; accent-color: #10b981; margin: 8px 0; }
-        .ctrl button {
-          width: 100%; padding: 8px 12px; border-radius: 10px; border: 0; cursor: pointer;
-          background: #22d3ee; color: #06101c; font-weight: 700;
+        .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .title { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+        .tag {
+          font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px;
+          background: rgba(148,163,184,0.16); color: #cbd5e1;
         }
-        .muted { color: #94a3b8; font-size: 13px; }
+        .sub { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+        .h-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+        .status-pill {
+          display: inline-flex; align-items: center; gap: 6px;
+          padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+          background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.5);
+        }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; display: inline-block; }
+        .alive { font-size: 11px; color: #6ee7b7; font-family: ui-monospace, monospace; }
+
+        .flow-box {
+          display: grid; grid-template-columns: 1fr 24px 1.1fr 24px 1fr; align-items: center;
+          background: rgba(15,23,42,0.52); border: 1px solid rgba(148,163,184,0.14);
+          border-radius: 16px; padding: 16px 14px; margin-bottom: 14px;
+        }
+        .flow-node {
+          text-align: center; padding: 12px 8px; border-radius: 14px;
+          background: rgba(15,23,42,0.75); border: 1px solid rgba(148,163,184,0.22);
+        }
+        .flow-node.net { border-color: rgba(56,189,248,0.45); }
+        .flow-node.evse { border-color: rgba(16,185,129,0.6); box-shadow: 0 0 22px rgba(16,185,129,0.12); }
+        .flow-node.car { border-color: rgba(167,139,250,0.45); }
+        .f-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+        .flow-node.net .f-lbl { color: #38bdf8; }
+        .flow-node.evse .f-lbl { color: #34d399; }
+        .flow-node.car .f-lbl { color: #a78bfa; }
+        .f-val { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .f-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; font-family: ui-monospace, monospace; }
+        .flow-line { height: 2px; background: rgba(148,163,184,0.35); border-radius: 2px; }
+
+        .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+        .kpi {
+          background: rgba(15,23,42,0.65); border: 1px solid rgba(148,163,184,0.14);
+          border-radius: 16px; padding: 12px 14px;
+        }
+        .k-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #94a3b8; }
+        .k-val { font-size: 20px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+        .k-val.green { color: #34d399; }
+        .k-val.blue { color: #38bdf8; }
+        .k-sub { font-size: 11px; color: #64748b; margin-top: 3px; font-family: ui-monospace, monospace; }
+
+        .phases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+        .phase {
+          background: rgba(15,23,42,0.65); border: 1px solid rgba(148,163,184,0.14);
+          border-radius: 16px; padding: 12px 14px;
+        }
+        .p-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+        .p-w { color: #34d399; font-family: ui-monospace, monospace; }
+        .p-mid { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+        .p-a { font-size: 16px; font-weight: 800; font-family: ui-monospace, monospace; }
+        .p-v { font-size: 12px; color: #94a3b8; font-family: ui-monospace, monospace; }
+        .bar-bg { height: 5px; border-radius: 999px; background: rgba(148,163,184,0.18); overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 999px; background: #10b981; transition: width 0.3s ease; }
+
+        .spark-box {
+          background: rgba(15,23,42,0.65); border: 1px solid rgba(148,163,184,0.14);
+          border-radius: 16px; padding: 10px 14px; margin-bottom: 14px;
+        }
+        .spark { width: 100%; height: 60px; display: block; }
+
+        .ctrl-box {
+          background: rgba(15,23,42,0.68); border: 1px solid rgba(148,163,184,0.16);
+          border-radius: 16px; padding: 14px;
+        }
+        .ctrl-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .ctrl-title { font-size: 14px; font-weight: 800; }
+        .ctrl-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; font-family: ui-monospace, monospace; }
+        .badge {
+          padding: 6px 12px; border-radius: 10px; font-size: 16px; font-weight: 800;
+          color: #34d399; background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.45);
+          font-family: ui-monospace, monospace;
+        }
+        input[type="range"] { width: 100%; accent-color: #10b981; margin: 8px 0 12px; cursor: pointer; }
+        .btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 8px; }
+        .qbtn {
+          padding: 8px 6px; border-radius: 10px; border: 1px solid rgba(148,163,184,0.22);
+          background: rgba(30,41,59,0.85); color: #f8fafc; font-weight: 700; font-size: 12px; cursor: pointer;
+        }
+        .qbtn:hover { border-color: #10b981; }
+        .qbtn.pause { background: rgba(127,29,29,0.45); border-color: rgba(248,113,113,0.45); color: #fecaca; }
+        .fs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(148,163,184,0.14); }
+        .fs-btn {
+          width: 100%; padding: 6px 10px; border-radius: 8px; border: 0; cursor: pointer;
+          background: #22d3ee; color: #06101c; font-weight: 700; font-size: 12px;
+        }
+        .muted { color: #94a3b8; font-size: 12px; }
+        @media (max-width: 520px) {
+          .kpis, .phases { grid-template-columns: 1fr; }
+          .flow-box { grid-template-columns: 1fr; gap: 8px; }
+          .flow-line { display: none; }
+        }
       </style>
       <div class="card" id="root"></div>
     `;
@@ -171,125 +466,208 @@ class VestelEvc04DashboardCard extends HTMLElement {
     const root = shadow?.getElementById("root");
     if (!shadow || !root || !this._hass) return;
 
-    const power = this._num("sensor", ["power_total", "active_power_total"], 0, 1);
-    this._history.push(power);
+    const c = this._config;
+    const powerW = this._num("sensor", "power_total", ["active_power_total", "power_total"], 0, 1);
+    this._history.push(powerW);
     if (this._history.length > 40) this._history.shift();
 
-    const meter = this._num("sensor", "meter_reading", 0, this._config.meterScale);
-    const sessionEnergy = this._num("sensor", "session_energy", 0, 1);
-    const cpState = this._state("sensor", "charge_point_state");
-    const chState = this._state("sensor", "charging_state");
-    const cableState = this._state("sensor", "cable_state");
-    const phases = this._state("sensor", "number_of_phases");
+    const meter = this._num("sensor", "meter_reading", "meter_reading", 0, c.meter_scale);
+    const sessionWh = this._num("sensor", "session_energy", "session_energy", 0, 1);
+    const cpState = this._state("sensor", "charge_point_state", "charge_point_state");
+    const chState = this._state("sensor", "charging_state", "charging_state");
+    const cableState = this._state("sensor", "cable_state", "cable_state");
+    const phasesTxt = this._state("sensor", "number_of_phases", "number_of_phases", "3P");
+    const fw = this._state("sensor", "firmware_version", "firmware_version", "");
+    const fault = this._state("sensor", "fault_code", "fault_code", "0");
+    const alive = this._state("sensor", "alive", "alive", "");
+    const evseMax = this._state("sensor", "evse_max_current", "evse_max_current", "16");
+    const cableMax = this._state("sensor", "cable_max_current", "cable_max_current", String(c.max_current_a));
 
-    const curA = this._pendingValues.charging_current ?? this._num("number", "charging_current", 0, 1);
-    const safeA = this._pendingValues.failsafe_current ?? this._num("number", "failsafe_current", 0, 1);
-    const safeT = this._pendingValues.failsafe_timeout ?? this._num("number", "failsafe_timeout", 60, 1);
+    const curA = this._pendingValues.charging_current ?? this._num("number", "charging_current", "charging_current", 0, 1);
+    const safeA = this._pendingValues.failsafe_current ?? this._num("number", "failsafe_current", "failsafe_current", 6, 1);
+    const safeT = this._pendingValues.failsafe_timeout ?? this._num("number", "failsafe_timeout", "failsafe_timeout", 20, 1);
 
-    const iScale = this._config.currentUnitScale;
+    const iScale = c.current_unit_scale;
     const l1 = [
-      this._num("sensor", "current_l1", 0, iScale),
-      this._num("sensor", "voltage_l1", 0, 1),
-      this._num("sensor", "power_l1", 0, 1),
+      this._num("sensor", "current_l1", "current_l1", 0, iScale),
+      this._num("sensor", "voltage_l1", "voltage_l1", 0, 1),
+      this._num("sensor", "power_l1", "power_l1", 0, 1),
     ];
     const l2 = [
-      this._num("sensor", "current_l2", 0, iScale),
-      this._num("sensor", "voltage_l2", 0, 1),
-      this._num("sensor", "power_l2", 0, 1),
+      this._num("sensor", "current_l2", "current_l2", 0, iScale),
+      this._num("sensor", "voltage_l2", "voltage_l2", 0, 1),
+      this._num("sensor", "power_l2", "power_l2", 0, 1),
     ];
     const l3 = [
-      this._num("sensor", "current_l3", 0, iScale),
-      this._num("sensor", "voltage_l3", 0, 1),
-      this._num("sensor", "power_l3", 0, 1),
+      this._num("sensor", "current_l3", "current_l3", 0, iScale),
+      this._num("sensor", "voltage_l3", "voltage_l3", 0, 1),
+      this._num("sensor", "power_l3", "power_l3", 0, 1),
     ];
+
+    const quickList = String(c.quick_currents || "6,10,13,16")
+      .split(",")
+      .map((s) => Number(s.trim()))
+      .filter((n) => Number.isFinite(n) && n > 0 && n <= c.max_current_a);
+
+    const maxPhaseA = Math.max(1, c.max_current_a);
 
     root.innerHTML = `
       <div class="header">
-        <div class="title">\u26a1 ${this._config.title}</div>
-        <div class="pills">
-          <span class="pill">${cpState} \u00b7 ${chState}</span>
-          <span class="pill alt">${cableState} \u00b7 ${phases}</span>
+        <div class="h-left">
+          <div class="icon-box">\u26a1</div>
+          <div>
+            <div class="title-row">
+              <span class="title">${c.title}</span>
+              <span class="tag">${phasesTxt} \u00b7 ${(powerW / 1000).toFixed(0)} kW</span>
+            </div>
+            <div class="sub">${cableState}${fw ? ` \u00b7 FW ${fw}` : ""}</div>
+          </div>
+        </div>
+        <div class="h-right">
+          <div class="status-pill"><span class="dot"></span>${chState} (${cpState})</div>
+          ${alive ? `<div class="alive">\u25cf Reg 6000 Alive: #${alive}</div>` : ""}
         </div>
       </div>
 
-      <div class="grid-kpi">
-        <div class="kpi"><div class="kpi-lbl">Wirkleistung</div><div class="kpi-val">${(power / 1000).toFixed(2)} kW</div></div>
-        <div class="kpi"><div class="kpi-lbl">Z\u00e4hlerstand</div><div class="kpi-val">${meter.toFixed(1)} kWh</div></div>
-        <div class="kpi"><div class="kpi-lbl">Session-Energie</div><div class="kpi-val">${(sessionEnergy / 1000).toFixed(2)} kWh</div></div>
-        <div class="kpi"><div class="kpi-lbl">Start / Ende</div><div class="kpi-val" style="font-size:17px;margin-top:8px;">${this._state("sensor", "session_start_time")} \u00b7 ${this._state("sensor", "session_end_time")}</div></div>
-      </div>
+      ${c.show_flow !== false ? `
+        <div class="flow-box">
+          <div class="flow-node net">
+            <div class="f-lbl">Netz / PV</div>
+            <div class="f-val">${l1[1].toFixed(0)} V</div>
+            <div class="f-sub">Fault: ${fault}</div>
+          </div>
+          <div class="flow-line"></div>
+          <div class="flow-node evse">
+            <div class="f-lbl">EVC04</div>
+            <div class="f-val">${(powerW / 1000).toFixed(2)} kW</div>
+            <div class="f-sub">${powerW.toFixed(0)} W</div>
+          </div>
+          <div class="flow-line"></div>
+          <div class="flow-node car">
+            <div class="f-lbl">Fahrzeug</div>
+            <div class="f-val">${(sessionWh / 1000).toFixed(1)} kWh</div>
+            <div class="f-sub">${this._state("sensor", "session_start_time", "session_start_time")}</div>
+          </div>
+        </div>` : ""}
 
-      <div class="gauges">
-        <div class="gauge-box">${this._gaugeSvg(power, this._config.maxPowerW, "Ladeleistung", "W", "#34d399")}</div>
-        <div class="gauge-box">${this._gaugeSvg(curA, this._config.maxCurrentA, "Sollstrom", "A", "#22d3ee")}</div>
-        <div class="gauge-box">${this._gaugeSvg(safeA, this._config.maxCurrentA, "Failsafe", "A", "#fbbf24")}</div>
-      </div>
+      ${c.show_kpis !== false ? `
+        <div class="kpis">
+          <div class="kpi">
+            <div class="k-lbl">Session</div>
+            <div class="k-val">${(sessionWh / 1000).toFixed(2)} kWh</div>
+            <div class="k-sub">${sessionWh.toFixed(0)} Wh</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl">Z\u00e4hler (\u00d7${c.meter_scale})</div>
+            <div class="k-val green">${this._formatNumberDe(meter, 1)} kWh</div>
+            <div class="k-sub">Reg 1036</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl">Limits</div>
+            <div class="k-val blue">${evseMax} / ${cableMax} A</div>
+            <div class="k-sub">EVSE \u00b7 Kabel</div>
+          </div>
+        </div>` : ""}
 
-      <div class="spark-box">
-        <div class="kpi-lbl" style="margin-bottom:6px;">Live-Leistungsverlauf</div>
-        ${this._sparklineSvg()}
-      </div>
+      ${c.show_phases !== false ? `
+        <div class="phases">
+          ${[["L1", l1], ["L2", l2], ["L3", l3]].map(([lbl, [i, v, w]]) => `
+            <div class="phase">
+              <div class="p-top"><span>${lbl}</span><span class="p-w">${w.toFixed(0)} W</span></div>
+              <div class="p-mid"><span class="p-a">${i.toFixed(1)} A</span><span class="p-v">${v.toFixed(0)} V</span></div>
+              <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, (i / maxPhaseA) * 100).toFixed(1)}%"></div></div>
+            </div>`).join("")}
+        </div>` : ""}
 
-      <div class="phases">
-        ${[
-          ["L1", l1],
-          ["L2", l2],
-          ["L3", l3],
-        ]
-          .map(
-            ([label, [i, v, w]]) => `
-          <div class="phase">
-            <div class="kpi-lbl">Phase ${label}</div>
-            <div class="row"><span>Strom</span><strong>${i.toFixed(1)} A</strong></div>
-            <div class="row"><span>Spannung</span><strong>${v.toFixed(0)} V</strong></div>
-            <div class="row"><span>Leistung</span><strong>${w.toFixed(0)} W</strong></div>
-          </div>`
-          )
-          .join("")}
-      </div>
+      ${c.show_sparkline !== false ? `
+        <div class="spark-box">
+          <div class="k-lbl" style="margin-bottom:6px;">Live-Leistungsverlauf</div>
+          ${this._sparklineSvg()}
+        </div>` : ""}
 
-      <div class="controls">
-        <div class="ctrl">
-          <div class="kpi-lbl">Ladestrom (Reg. 5004): <strong id="v_cur">${curA} A</strong></div>
-          <input type="range" min="0" max="${this._config.maxCurrentA}" step="1" value="${curA}" id="s_cur" />
-          <button id="b_cur">Ladestrom setzen</button>
-        </div>
-        <div class="ctrl">
-          <div class="kpi-lbl">Failsafe-Strom (Reg. 2000): <strong id="v_safe">${safeA} A</strong></div>
-          <input type="range" min="0" max="${this._config.maxCurrentA}" step="1" value="${safeA}" id="s_safe" />
-          <button id="b_safe">Failsafe-Strom setzen</button>
-        </div>
-        <div class="ctrl">
-          <div class="kpi-lbl">Failsafe-Timeout (Reg. 2002): <strong id="v_tout">${safeT} s</strong></div>
-          <input type="range" min="6" max="600" step="1" value="${safeT}" id="s_tout" />
-          <button id="b_tout">Timeout setzen</button>
-        </div>
-      </div>
+      ${c.show_controls !== false ? `
+        <div class="ctrl-box">
+          <div class="ctrl-head">
+            <div>
+              <div class="ctrl-title">Ladestrom-Sollwert (Reg. 5004)</div>
+              <div class="ctrl-sub">Failsafe: ${safeA} A \u00b7 Timeout: ${safeT} s</div>
+            </div>
+            <div class="badge" id="v_cur">${curA} A</div>
+          </div>
+          <input type="range" min="0" max="${c.max_current_a}" step="1" value="${curA}" id="s_cur" />
+          <div class="btns">
+            ${quickList.map((a) => `<button class="qbtn" data-amp="${a}">${a} A</button>`).join("")}
+            <button class="qbtn pause" data-amp="0">Pause</button>
+          </div>
+
+          ${c.show_failsafe_controls ? `
+            <div class="fs-grid">
+              <div>
+                <div class="ctrl-sub">Failsafe-Strom (Reg. 2000): <strong id="v_safe">${safeA} A</strong></div>
+                <input type="range" min="0" max="${c.max_current_a}" step="1" value="${safeA}" id="s_safe" />
+                <button class="fs-btn" id="b_safe">Failsafe-Strom setzen</button>
+              </div>
+              <div>
+                <div class="ctrl-sub">Failsafe-Timeout (Reg. 2002): <strong id="v_tout">${safeT} s</strong></div>
+                <input type="range" min="6" max="600" step="1" value="${safeT}" id="s_tout" />
+                <button class="fs-btn" id="b_tout">Timeout setzen</button>
+              </div>
+            </div>` : ""}
+        </div>` : ""}
     `;
 
-    const bind = (sliderId, labelId, btnId, suffix, unit) => {
-      const s = shadow.getElementById(sliderId);
-      const l = shadow.getElementById(labelId);
-      const b = shadow.getElementById(btnId);
+    // Bind main slider
+    const sCur = shadow.getElementById("s_cur");
+    const vCur = shadow.getElementById("v_cur");
+    if (sCur && vCur) {
+      sCur.addEventListener("input", () => {
+        this._pendingValues.charging_current = Number(sCur.value);
+        vCur.textContent = `${sCur.value} A`;
+      });
+      sCur.addEventListener("change", async () => {
+        await this._setNumber("charging_current", "charging_current", sCur.value);
+        delete this._pendingValues.charging_current;
+      });
+    }
+
+    // Bind quick buttons
+    shadow.querySelectorAll(".qbtn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const amp = Number(btn.getAttribute("data-amp"));
+        this._pendingValues.charging_current = amp;
+        if (sCur) sCur.value = String(amp);
+        if (vCur) vCur.textContent = `${amp} A`;
+        await this._setNumber("charging_current", "charging_current", amp);
+        delete this._pendingValues.charging_current;
+      });
+    });
+
+    // Bind optional failsafe controls
+    const bindFs = (sId, lId, bId, key, unit) => {
+      const s = shadow.getElementById(sId);
+      const l = shadow.getElementById(lId);
+      const b = shadow.getElementById(bId);
       if (s && l) {
         s.addEventListener("input", () => {
-          this._pendingValues[suffix] = Number(s.value);
+          this._pendingValues[key] = Number(s.value);
           l.textContent = `${s.value} ${unit}`;
         });
       }
       if (b && s) {
         b.addEventListener("click", async () => {
-          await this._setNumber(suffix, s.value);
-          delete this._pendingValues[suffix];
+          await this._setNumber(key, key, s.value);
+          delete this._pendingValues[key];
         });
       }
     };
-    bind("s_cur", "v_cur", "b_cur", "charging_current", "A");
-    bind("s_safe", "v_safe", "b_safe", "failsafe_current", "A");
-    bind("s_tout", "v_tout", "b_tout", "failsafe_timeout", "s");
+    bindFs("s_safe", "v_safe", "b_safe", "failsafe_current", "A");
+    bindFs("s_tout", "v_tout", "b_tout", "failsafe_timeout", "s");
   }
 }
 
+if (!customElements.get("vestel-evc04-dashboard-card-editor")) {
+  customElements.define("vestel-evc04-dashboard-card-editor", VestelEvc04DashboardCardEditor);
+}
 if (!customElements.get("vestel-evc04-dashboard-card")) {
   customElements.define("vestel-evc04-dashboard-card", VestelEvc04DashboardCard);
 }
@@ -298,6 +676,6 @@ if (!window.customCards.some((c) => c.type === "vestel-evc04-dashboard-card")) {
   window.customCards.push({
     type: "vestel-evc04-dashboard-card",
     name: "Vestel EVC04 Live JS Dashboard",
-    description: "Glassmorphic Lovelace card with SVG gauges, sparkline and live controls.",
+    description: "Glassmorphic Lovelace card with visual editor, energy flow, KPIs, phases and live controls.",
   });
 }

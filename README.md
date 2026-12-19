@@ -5,7 +5,7 @@
 
 # Vestel EVC04 Wallbox (Home Assistant Custom Integration)
 
-Aktuelle Version: **1.1.4**
+Aktuelle Version: **1.2.0**
 
 Lokale Modbus-TCP-Integration für die **Vestel EVC04** (sowie baugleiche Webasto-, E.ON-Drive- und Ampure-Wallboxen) mit persistentem `DataUpdateCoordinator`, automatischem Watchdog (`6000`), konfigurierbaren Failsafe-Registern (`2000`, `2002`), Ladestromsteuerung (`5004`), vollständiger Deutsch/Englisch-Lokalisierung (Entitätsnamen und Enum-Statuswerte) sowie einem modernen **JavaScript-Custom-Card-Dashboard**.
 

@@ -3,6 +3,30 @@
 Alle wesentlichen Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) und folgt [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-19
+
+### Hinzugefügt
+- Visueller Lovelace-Karten-Editor (`VestelEvc04DashboardCardEditor` via `getConfigElement()` & `getStubConfig()`) direkt im Home-Assistant-Dashboard-Editor.
+- Alle Bereiche (Energiefluss, KPI-Kacheln, Phasen L1–L3, Sparkline, Reg. 5004 Slider/Schnellwahl, optionale Failsafe-Regler Reg. 2000 & 2002) per Checkbox ein-/ausblendbar.
+- Individuelle Entitäten-Überschreibung (`entities.*`) mit Autocomplete-Liste für alle Sensoren und Number-Entitäten sowie frei konfigurierbare Schnellwahl-Ströme (`quick_currents`).
+- Neues Card-Layout mit Energiefluss (`Netz/PV → EVC04 → Fahrzeug`), 3er-KPI-Leiste, Phasen-Balken und Schnellwahltasten (`6 A`, `10 A`, `13 A`, `16 A`, `Pause`).
+
+### Geändert
+- `manifest.json`, `__init__.py` und `CHANGELOG.md` auf Version `1.2.0` angehoben (`WIDGET_VERSION = "1.2.0"`).
+
+## [1.1.9] - 2026-12-19
+
+### Hinzugefügt
+- Automatisches Aktualisieren bestehender Lovelace-Ressourcen-URLs per `async_update_item` in `__init__.py`, damit Cache-Busting (`?v=1.1.9`) nach Updates automatisch greift.
+- Überarbeitetes Lovelace-Widget (`vestel-evc04-dashboard-card`) im modernen Glassmorphism-Design mit SVG-Gauges, Live-Leistungsverlauf (Sparkline), 3-Phasen-Übersicht und interaktiven Reglern (Reg. 5004, 2000, 2002).
+
+### Behoben
+- `vestel-evc04-card.js`: Shadow-DOM-Zugriff auf `shadow.getElementById` korrigiert, UTF-8-Zeichenkodierung bereinigt und `_pendingValues`-Puffer ergänzt, damit Slider während Home-Assistant-Updates nicht zurückspringen.
+- `customElements.get`-Schutz ergänzt, um doppelte Registrierungen zu verhindern.
+
+### Geändert
+- `manifest.json`, `__init__.py` und `CHANGELOG.md` auf Version `1.1.9` angehoben.
+
 ## [1.1.4] - 2026-12-18
 
 ### Geändert
